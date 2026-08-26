@@ -21,6 +21,25 @@ export type TripProfitability = {
 
 const sum = (values: number[]) => values.reduce((acc, n) => acc + n, 0)
 
+/**
+ * Reserva de manutencao da viagem: taxa por km x distancia.
+ *
+ * Igual ao diesel estimado, NAO e dinheiro lancado. O dono separa um valor por
+ * km rodado para a manutencao futura; somar isso as despesas contaria a
+ * manutencao duas vezes, porque a que ele ja lanca quando o caminhao vai a
+ * oficina e o gasto real. Serve para saber quanto sobra depois de reservar.
+ *
+ * `null` quando falta a taxa ou o km — traco na tela, nunca um chute.
+ */
+export function maintenanceReserveCents(
+  trip: Pick<Trip, 'distanceKm' | 'maintenanceReservePerKmCents'>
+): number | null {
+  const km = trip.distanceKm ?? 0
+  const rate = trip.maintenanceReservePerKmCents ?? 0
+  if (km <= 0 || rate <= 0) return null
+  return Math.round(km * rate)
+}
+
 export function calculateTripProfitability(
   trip: Pick<Trip, 'id' | 'distanceKm' | 'workedHours'>,
   tripRevenues: Revenue[],

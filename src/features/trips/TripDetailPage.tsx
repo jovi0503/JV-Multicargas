@@ -26,7 +26,10 @@ import {
 import { useDieselCategoryId } from '@/features/fuel/useFuelLogs'
 import { useFreightDefaults } from '@/features/freight/useFreightDefaults'
 import { estimateTripFuel } from '@/services/financial/fuelEstimate'
-import { calculateTripProfitability } from '@/services/financial/tripCalculations'
+import {
+  calculateTripProfitability,
+  maintenanceReserveCents,
+} from '@/services/financial/tripCalculations'
 import { TripFormModal } from './TripFormModal'
 import { useTrip } from './useTrips'
 import type { Expense, Revenue } from '@/types'
@@ -100,6 +103,10 @@ export function TripDetailPage() {
         : null,
     [trip, tripExpenses, fuelDefaults, dieselCategoryId]
   )
+
+  const reserveCents = trip ? maintenanceReserveCents(trip) : null
+  const profitAfterProvisions =
+    (result?.profitCents ?? 0) - (fuelEstimate?.cents ?? 0) - (reserveCents ?? 0)
 
   const costByCategory = useMemo(() => {
     const totals = new Map<string, number>()
@@ -240,42 +247,70 @@ export function TripDetailPage() {
         ))}
       </div>
 
-      {tab === 'resumo' && fuelEstimate && (
+      {/* Provisões: diesel rateado e reserva de manutenção. Borda tracejada e
+          `~` porque nenhum dos dois é dinheiro lançado — o real está nos
+          cards acima. */}
+      {tab === 'resumo' && (fuelEstimate || reserveCents !== null) && (
         <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-dashed border-line bg-surface px-5 py-4">
-          <div>
-            <p className="font-mono text-[11px] font-bold tracking-wider text-muted uppercase">
-              Diesel estimado
-            </p>
-            <p className="tabular mt-0.5 text-xl font-bold text-ink">
-              ~ {formatCurrency(fuelEstimate.cents)}
-            </p>
-          </div>
+          {fuelEstimate && (
+            <div>
+              <p className="font-mono text-[11px] font-bold tracking-wider text-muted uppercase">
+                Diesel estimado
+              </p>
+              <p className="tabular mt-0.5 text-xl font-bold text-ink">
+                ~ {formatCurrency(fuelEstimate.cents)}
+              </p>
+            </div>
+          )}
+
+          {reserveCents !== null && (
+            <div>
+              <p className="font-mono text-[11px] font-bold tracking-wider text-muted uppercase">
+                Reserva de m.
+              </p>
+              <p className="tabular mt-0.5 text-xl font-bold text-ink">
+                ~ {formatCurrency(reserveCents)}
+              </p>
+            </div>
+          )}
 
           <div>
             <p className="font-mono text-[11px] font-bold tracking-wider text-muted uppercase">
-              Lucro com diesel
+              Lucro descontando
             </p>
             <p
               className={cn(
                 'tabular mt-0.5 text-xl font-bold',
-                result.profitCents - fuelEstimate.cents < 0
-                  ? 'text-danger'
-                  : 'text-emerald-600'
+                profitAfterProvisions < 0 ? 'text-danger' : 'text-emerald-600'
               )}
             >
-              ~ {formatCurrency(result.profitCents - fuelEstimate.cents)}
+              ~ {formatCurrency(profitAfterProvisions)}
             </p>
           </div>
 
           <p className="min-w-0 flex-1 text-xs text-muted">
-            {formatKm(trip.distanceKm)} · {formatKmPerLiter(fuelEstimate.kmPerLiter)}
-            {fuelEstimate.basis === 'fleet' ? ' (média da frota)' : ' (deste veículo)'} ·{' '}
-            {formatCurrency(fuelEstimate.pricePerLiterCents)}/L ·{' '}
-            {formatLiters(fuelEstimate.liters)}
-            <br />
-            {/* O usuário precisa saber que este número não é dinheiro lançado. */}
-            Estimativa a partir do histórico de abastecimentos. Não entra nos gastos do
-            período — registre o abastecimento para o valor real.
+            {fuelEstimate && (
+              <>
+                Diesel: {formatKm(trip.distanceKm)} ·{' '}
+                {formatKmPerLiter(fuelEstimate.kmPerLiter)}
+                {fuelEstimate.basis === 'fleet'
+                  ? ' (média da frota)'
+                  : ' (deste veículo)'}{' '}
+                · {formatCurrency(fuelEstimate.pricePerLiterCents)}/L ·{' '}
+                {formatLiters(fuelEstimate.liters)}
+                <br />
+              </>
+            )}
+            {reserveCents !== null && (
+              <>
+                Reserva: {formatKm(trip.distanceKm)} ×{' '}
+                {formatCurrency(trip.maintenanceReservePerKmCents)}/km
+                <br />
+              </>
+            )}
+            {/* O usuário precisa saber que estes números não são dinheiro lançado. */}
+            Nenhum dos dois entra nos gastos do período — o diesel real vem do
+            abastecimento e a manutenção real, da oficina.
           </p>
         </div>
       )}

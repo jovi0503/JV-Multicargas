@@ -5,6 +5,7 @@ import {
   DollarSign,
   Fuel,
   Pencil,
+  PiggyBank,
   Plus,
   Route,
   Trash2,
@@ -41,7 +42,10 @@ import {
   formatPercent,
 } from '@/lib/format'
 import { resolvePeriod } from '@/lib/period'
-import { calculateTripsProfitability } from '@/services/financial/tripCalculations'
+import {
+  calculateTripsProfitability,
+  maintenanceReserveCents,
+} from '@/services/financial/tripCalculations'
 import { TripFormModal } from './TripFormModal'
 import { nextTripCode } from './tripService'
 import { useDeleteTrip, useDuplicateTrip, useTrips } from './useTrips'
@@ -203,14 +207,31 @@ export function TripsPage() {
     [trips, expenses.data, fuelDefaults, dieselCategoryId]
   )
 
-  /** Numeros da linha: reais, ou com o rateio somado quando o interruptor esta ligado. */
+  /*
+   * Reserva de manutenção: igual ao diesel estimado, provisão e não dinheiro.
+   * O gasto real de oficina é o que ele lança quando o caminhão vai lá; somar
+   * a reserva às despesas contaria a manutenção duas vezes.
+   */
+  const [withReserve, setWithReserve] = useState(false)
+  const tripById = useMemo(() => new Map(trips.map((t) => [t.id, t])), [trips])
+  const hasAnyReserve = useMemo(
+    () => trips.some((t) => maintenanceReserveCents(t) !== null),
+    [trips]
+  )
+
+  /** Numeros da linha: reais, ou com as provisões somadas quando ligadas. */
   const shown = (tripId: string) => {
     const real = profitability.get(tripId)
     if (!real) return undefined
-    const fuel = withFuel ? fuelEstimates.get(tripId) : undefined
-    if (!fuel) return { ...real, estimated: false }
 
-    const expensesCents = real.expensesCents + fuel.cents
+    const fuelCents = withFuel ? (fuelEstimates.get(tripId)?.cents ?? 0) : 0
+    const trip = tripById.get(tripId)
+    const reserveCents = withReserve && trip ? (maintenanceReserveCents(trip) ?? 0) : 0
+    const extra = fuelCents + reserveCents
+
+    if (extra === 0) return { ...real, estimated: false }
+
+    const expensesCents = real.expensesCents + extra
     const profitCents = real.revenueCents - expensesCents
     return {
       ...real,
@@ -499,6 +520,27 @@ export function TripsPage() {
                 />
                 <Fuel className="size-4" />
                 Com diesel estimado
+              </label>
+            )}
+
+            {hasAnyReserve && (
+              <label
+                className={cn(
+                  'flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium',
+                  withReserve
+                    ? 'border-primary bg-primary/10 text-primary-hover'
+                    : 'border-line bg-surface text-ink hover:bg-background'
+                )}
+                title="Desconta o que foi separado por km para manutenção futura"
+              >
+                <input
+                  type="checkbox"
+                  checked={withReserve}
+                  onChange={(e) => setWithReserve(e.target.checked)}
+                  className="size-4 rounded border-line accent-primary"
+                />
+                <PiggyBank className="size-4" />
+                Com reserva de m.
               </label>
             )}
           </>

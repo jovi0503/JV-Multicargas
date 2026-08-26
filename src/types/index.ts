@@ -86,6 +86,17 @@ export type Trip = {
   driverId?: Id
   distanceKm?: number
   workedHours?: number
+  /**
+   * Quanto o dono separa por km rodado para manutencao futura, em centavos.
+   *
+   * Guarda a TAXA, nao o total: o total e taxa x distanceKm, e gravar os dois
+   * criaria duas versoes do mesmo numero para divergir quando o km fosse
+   * corrigido (§88).
+   *
+   * Assim como o diesel estimado, isto NAO e dinheiro lancado — ver
+   * `maintenanceReserveCents` em services/financial/tripCalculations.
+   */
+  maintenanceReservePerKmCents?: number
   status: TripStatus
   notes?: string
 } & Audit

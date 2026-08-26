@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Modal } from '@/components/ui/Modal'
 import { Field, FormActions, FormError, FormGrid, inputClass } from '@/components/ui/form'
+import { MoneyInput } from '@/components/ui/MoneyInput'
+import { formatCurrency, formatKm } from '@/lib/format'
 import { TRIP_STATUS } from '@/constants/status'
 import { firestoreErrorMessage } from '@/firebase/errors'
 import { useClients } from '@/features/clients/useClients'
@@ -34,6 +36,7 @@ const schema = z
     driverId: z.string().optional(),
     distanceKm: optionalNumberText('Quilometragem inválida.', { min: 0 }),
     workedHours: optionalNumberText('Horas inválidas.', { min: 0, max: 24 * 60 }),
+    maintenanceReservePerKmCents: z.number().int().min(0).optional(),
     status: z.enum(['planned', 'in_progress', 'completed', 'canceled']),
     notes: optionalText,
   })
@@ -64,10 +67,18 @@ export function TripFormModal({
 
   const {
     register,
+    control,
+    watch,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) })
+
+  // Previa da reserva enquanto digita: taxa x km. Ver o total antes de salvar
+  // e o que evita descobrir depois que digitou 8,00 no lugar de 0,80.
+  const km = Number(watch('distanceKm')) || 0
+  const reserveRate = watch('maintenanceReservePerKmCents') ?? 0
+  const reserveTotal = km > 0 && reserveRate > 0 ? Math.round(km * reserveRate) : null
 
   useEffect(() => {
     if (!open) return
@@ -84,6 +95,7 @@ export function TripFormModal({
       driverId: trip?.driverId ?? '',
       distanceKm: trip?.distanceKm ? String(trip.distanceKm) : '',
       workedHours: trip?.workedHours ? String(trip.workedHours) : '',
+      maintenanceReservePerKmCents: trip?.maintenanceReservePerKmCents,
       status: trip?.status ?? 'in_progress',
       notes: trip?.notes ?? '',
     })
@@ -109,6 +121,7 @@ export function TripFormModal({
           driverId: values.driverId || undefined,
           distanceKm: toNumber(values.distanceKm),
           workedHours: toNumber(values.workedHours),
+          maintenanceReservePerKmCents: values.maintenanceReservePerKmCents || undefined,
           status: values.status,
           notes: values.notes,
         },
@@ -245,7 +258,39 @@ export function TripFormModal({
               placeholder="9"
             />
           </Field>
+
+          <Field
+            label="Reserva de m. (por km)"
+            error={errors.maintenanceReservePerKmCents?.message}
+            hint={
+              reserveTotal !== null
+                ? `${formatKm(km)} × ${formatCurrency(reserveRate)} = ${formatCurrency(reserveTotal)} reservados`
+                : 'Quanto separar por km rodado para manutenção futura.'
+            }
+          >
+            <Controller
+              name="maintenanceReservePerKmCents"
+              control={control}
+              render={({ field }) => (
+                <MoneyInput
+                  name={field.name}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  className={inputClass}
+                />
+              )}
+            />
+          </Field>
         </FormGrid>
+
+        {reserveTotal !== null && (
+          <p className="rounded-lg bg-background px-3 py-2 text-xs text-muted">
+            A reserva é demonstrativa: mostra quanto sobra depois de guardar, mas não
+            entra nos gastos do período. A manutenção real continua sendo a que você
+            lança quando o caminhão vai à oficina.
+          </p>
+        )}
 
         <Field label="Observações" error={errors.notes?.message}>
           <textarea {...register('notes')} rows={2} className={inputClass} />
