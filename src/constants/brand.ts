@@ -7,7 +7,7 @@
  * fixo ali faria a tela de um exibir a marca do outro (§104).
  */
 export const BRAND = {
-  name: 'JV Logs',
+  name: 'BS & Sertão',
   tagline: 'Gestão de Operações',
 } as const
 
