@@ -1,0 +1,35 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Ambiente — §73. O .example fica versionado, o resto nao.
+.env
+.env.*
+!.env.example
+
+# Dump do Firestore — dado financeiro real do cliente, nunca versionar.
+backups
+
+# Cache local do Firebase CLI, refeito a cada deploy.
+.firebase
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

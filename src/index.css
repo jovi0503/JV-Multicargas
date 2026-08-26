@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+
+/* Design tokens — §62/§63/§64 */
+@theme {
+  --color-background: #f5f6f8;
+  --color-surface: #ffffff;
+
+  --color-sidebar: #03152b;
+  --color-sidebar-hover: #0a2546;
+
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+  --color-line: #d9dee7;
+
+  --color-primary: #f97316;
+  --color-primary-hover: #ea6a0a;
+
+  --color-navy: #072b53;
+  --color-blue: #2563eb;
+
+  --color-success: #22c55e;
+  --color-danger: #ef4444;
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+
+  /*
+   * Cores de grafico. Sao passos mais escuros de success/danger/blue acima,
+   * nao cores novas: o trio da UI (#22C55E/#EF4444/#2563EB) reprova no teste
+   * de separacao para daltonismo (deutan ΔE 7,4) e de contraste sobre branco.
+   * Estes passam em CVD, contraste e faixa de luminosidade.
+   * Validado com dataviz/scripts/validate_palette.js --pairs all.
+   */
+  --color-chart-revenue: #15803d;
+  --color-chart-expense: #dc2626;
+  --color-chart-profit: #1d4ed8;
+  --color-chart-cost: #c2410c;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-background);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Numeros financeiros alinham por coluna nas tabelas */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* showModal() bloqueia clique no fundo, mas nao o scroll. Sem isto a pagina
+   atras do modal rola junto com a roda do mouse. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/*
+ * Scroll da navegacao da sidebar.
+ *
+ * O scrollbar padrao do sistema e claro e largo — sobre o navy da sidebar ele
+ * vira uma faixa cinza atravessada no meio do menu. `color-scheme: dark` ja
+ * faz o navegador desenhar a versao escura; `scrollbar-color` afina o contraste
+ * para ele sumir ate ser usado.
+ *
+ * Estilizar em vez de esconder de proposito: em tela baixa o menu realmente
+ * rola, e scrollbar invisivel esconde que ha mais itens abaixo.
+ */
+.sidebar-scroll {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+}
+
+/* Safari e Chromium antigos ignoram scrollbar-color. */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.16);
+  border-radius: 999px;
+}
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.28);
+}
