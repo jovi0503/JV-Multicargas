@@ -2,7 +2,11 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- ?v= existe por causa do cache de favicon: o navegador guarda o icone
+         de forma mais agressiva que o resto e ignora ate o Ctrl+F5. Sem a
+         versao, quem ja abriu o app continua vendo o icone antigo depois do
+         deploy. Ao trocar o desenho, incremente este numero. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
