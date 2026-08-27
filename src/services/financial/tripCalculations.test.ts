@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { maintenanceReserveCents } from './tripCalculations'
+import { isProvisional, maintenanceReserveCents } from './tripCalculations'
 
 describe('maintenanceReserveCents — reserva por km', () => {
   it('multiplica a taxa pela distância', () => {
@@ -50,5 +50,23 @@ describe('maintenanceReserveCents — reserva por km', () => {
     expect(
       maintenanceReserveCents({ distanceKm: 3200, maintenanceReservePerKmCents: 150 })
     ).toBe(480_000)
+  })
+})
+
+describe('isProvisional — resultado que ainda vai mudar', () => {
+  it('viagem em andamento é parcial', () => {
+    expect(isProvisional({ status: 'in_progress' })).toBe(true)
+  })
+
+  it('viagem planejada é parcial', () => {
+    expect(isProvisional({ status: 'planned' })).toBe(true)
+  })
+
+  it('viagem concluída é o número final', () => {
+    expect(isProvisional({ status: 'completed' })).toBe(false)
+  })
+
+  it('cancelada não é parcial — ela é excluída dos cálculos', () => {
+    expect(isProvisional({ status: 'canceled' })).toBe(false)
   })
 })

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Pencil, Plus } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleAlert, Pencil, Plus } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { StatusBadge } from '@/components/ui/Badge'
@@ -28,6 +28,7 @@ import { useFreightDefaults } from '@/features/freight/useFreightDefaults'
 import { estimateTripFuel } from '@/services/financial/fuelEstimate'
 import {
   calculateTripProfitability,
+  isProvisional,
   maintenanceReserveCents,
 } from '@/services/financial/tripCalculations'
 import { TripFormModal } from './TripFormModal'
@@ -222,6 +223,26 @@ export function TripDetailPage() {
         <Metric label="Quilômetros" value={formatKm(trip.distanceKm)} />
         <Metric label="Lucro / km" value={formatCurrency(result.profitPerKmCents)} />
       </section>
+
+      {/* Os seis cards acima misturam receita cheia com custo parcial enquanto
+          a viagem roda. Sem este aviso, o número tem a mesma cara do de uma
+          viagem fechada. */}
+      {isProvisional(trip) && (
+        <div className="mb-5 flex items-start gap-3 rounded-xl border border-warning/30 bg-amber-50 px-4 py-3">
+          <CircleAlert className="mt-0.5 size-5 shrink-0 text-warning" />
+          <div className="min-w-0 text-sm">
+            <p className="font-bold text-warning">
+              Viagem {trip.status === 'planned' ? 'ainda não iniciada' : 'em andamento'} —
+              números parciais
+            </p>
+            <p className="mt-0.5 text-muted">
+              O lucro considera a receita inteira, mas só os custos lançados até agora:
+              diesel do resto do percurso, pedágio e acerto do motorista ainda podem
+              entrar. Marque a viagem como concluída para o número fechar.
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="mb-4 flex gap-1 border-b border-line">
         {(

@@ -44,6 +44,7 @@ import {
 import { resolvePeriod } from '@/lib/period'
 import {
   calculateTripsProfitability,
+  isProvisional,
   maintenanceReserveCents,
 } from '@/services/financial/tripCalculations'
 import { TripFormModal } from './TripFormModal'
@@ -355,9 +356,16 @@ export function TripsPage() {
       render: (t) => {
         const row = shown(t.id)
         const profit = row?.profitCents ?? null
+        const partial = isProvisional(t)
         return (
           <span
-            title={row?.estimated ? 'Já descontado o diesel estimado' : undefined}
+            title={
+              partial
+                ? 'Parcial — a viagem não terminou, e os custos ainda estão entrando'
+                : row?.estimated
+                  ? 'Já descontado o diesel estimado'
+                  : undefined
+            }
             className={
               profit === null
                 ? 'text-muted'
@@ -368,6 +376,7 @@ export function TripsPage() {
           >
             {row?.estimated && <span className="font-normal text-muted">~ </span>}
             {formatCurrency(profit)}
+            {partial && <span className="font-normal text-warning">*</span>}
           </span>
         )
       },
@@ -381,11 +390,14 @@ export function TripsPage() {
       render: (t) => {
         const row = shown(t.id)
         // Sem receita nao ha margem, e o til antes do traco vira "~ —".
-        const estimated = row?.estimated && row.marginPct !== null
+        const hasValue = row?.marginPct !== null && row?.marginPct !== undefined
         return (
           <span>
-            {estimated && <span className="text-muted">~ </span>}
+            {row?.estimated && hasValue && <span className="text-muted">~ </span>}
             {formatPercent(row?.marginPct)}
+            {isProvisional(t) && hasValue && (
+              <span className="text-warning">*</span>
+            )}
           </span>
         )
       },
@@ -616,6 +628,16 @@ export function TripsPage() {
           </>
         )}
       />
+
+      {/* Asterisco sem legenda não explica nada. Só aparece quando há linha
+          marcada, para não virar ruído fixo no rodapé. */}
+      {rows.some(isProvisional) && (
+        <p className="mt-3 text-xs text-muted">
+          <span className="font-semibold text-warning">*</span> Parcial — a viagem
+          ainda não terminou. O lucro considera a receita inteira, mas só os custos
+          lançados até agora.
+        </p>
+      )}
 
       <TripFormModal
         open={formOpen}

@@ -22,6 +22,22 @@ export type TripProfitability = {
 const sum = (values: number[]) => values.reduce((acc, n) => acc + n, 0)
 
 /**
+ * O resultado da viagem ainda vai mudar?
+ *
+ * Viagem nao concluida mostra receita inteira contra custo PARCIAL: o diesel do
+ * resto do percurso, o pedagio da volta e o acerto do motorista ainda nao
+ * foram lancados, e o km costuma ser o planejado, nao o rodado. Apresentar isso
+ * com a mesma cara de uma viagem fechada e o numero mais otimista possivel
+ * passando por fato.
+ *
+ * Nao existe conserto automatico para isso — estimar o que falta seria chute
+ * sobre chute. O que da para fazer e dizer que e parcial.
+ */
+export function isProvisional(trip: Pick<Trip, 'status'>): boolean {
+  return trip.status !== 'completed' && trip.status !== 'canceled'
+}
+
+/**
  * Reserva de manutencao da viagem: taxa por km x distancia.
  *
  * Igual ao diesel estimado, NAO e dinheiro lancado. O dono separa um valor por
