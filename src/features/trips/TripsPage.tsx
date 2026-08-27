@@ -30,7 +30,11 @@ import { useRevenues } from '@/features/revenues/useRevenues'
 import { useVehicles } from '@/features/vehicles/useVehicles'
 import { useDieselCategoryId } from '@/features/fuel/useFuelLogs'
 import { useFreightDefaults } from '@/features/freight/useFreightDefaults'
-import { estimateTripsFuel } from '@/services/financial/fuelEstimate'
+import {
+  estimateTripsFuel,
+  fuelGapCents,
+  reconcileTripsFuel,
+} from '@/services/financial/fuelEstimate'
 import { useNewParam } from '@/hooks/useNewParam'
 import { cn } from '@/lib/cn'
 import { addDaysToKey, toDateKey } from '@/lib/date'
@@ -220,12 +224,32 @@ export function TripsPage() {
     [trips]
   )
 
+  /*
+   * Confere o diesel lançado contra o esperado, para as viagens que JÁ têm
+   * diesel. É o outro lado da estimativa: junto, o interruptor passa a
+   * completar o combustível em qualquer viagem, não só nas sem lançamento.
+   */
+  const fuelChecks = useMemo(
+    () =>
+      reconcileTripsFuel({
+        trips,
+        expenses: expenses.data ?? [],
+        efficiency: fuelDefaults.efficiency,
+        fleetKmPerLiter: fuelDefaults.fleetKmPerLiter,
+        pricePerLiterCents: fuelDefaults.lastDieselPriceCents,
+        dieselCategoryId,
+      }),
+    [trips, expenses.data, fuelDefaults, dieselCategoryId]
+  )
+
   /** Numeros da linha: reais, ou com as provisões somadas quando ligadas. */
   const shown = (tripId: string) => {
     const real = profitability.get(tripId)
     if (!real) return undefined
 
-    const fuelCents = withFuel ? (fuelEstimates.get(tripId)?.cents ?? 0) : 0
+    const fuelCents = withFuel
+      ? fuelGapCents(fuelEstimates.get(tripId), fuelChecks.get(tripId))
+      : 0
     const trip = tripById.get(tripId)
     const reserveCents = withReserve && trip ? (maintenanceReserveCents(trip) ?? 0) : 0
     const extra = fuelCents + reserveCents
@@ -340,10 +364,27 @@ export function TripsPage() {
       sortValue: (t) => shown(t.id)?.expensesCents,
       render: (t) => {
         const row = shown(t.id)
+        // Dizer QUANTO foi somado, e se veio de estimativa ou de conferencia:
+        // o valor muda ao ligar o interruptor e o usuario precisa do porque.
+        const gap = withFuel
+          ? fuelGapCents(fuelEstimates.get(t.id), fuelChecks.get(t.id))
+          : 0
+        const check = fuelChecks.get(t.id)
+        const title =
+          gap > 0
+            ? fuelEstimates.has(t.id)
+              ? `Inclui ${formatCurrency(gap)} de diesel estimado — a viagem não tem diesel lançado`
+              : `Inclui ${formatCurrency(gap)} de diesel que faltaria: ${formatCurrency(check?.spentCents)} lançados de ${formatCurrency(check?.expectedCents)} esperados`
+            : undefined
         return (
-          <span title={row?.estimated ? 'Inclui diesel estimado' : undefined}>
+          <span title={title}>
             {row?.estimated && <span className="text-muted">~ </span>}
             {formatCurrency(row?.expensesCents)}
+            {check?.divergent && withFuel && (
+              <span className="ml-1 text-warning" title="Consumo medido e o desta viagem discordam">
+                !
+              </span>
+            )}
           </span>
         )
       },
@@ -636,6 +677,16 @@ export function TripsPage() {
           <span className="font-semibold text-warning">*</span> Parcial — a viagem
           ainda não terminou. O lucro considera a receita inteira, mas só os custos
           lançados até agora.
+        </p>
+      )}
+
+      {/* Sem esta linha o "!" é símbolo sem significado na tela. */}
+      {withFuel && rows.some((t) => fuelChecks.get(t.id)?.divergent) && (
+        <p className="mt-1.5 text-xs text-muted">
+          <span className="font-semibold text-warning">!</span> O diesel lançado na
+          viagem indica um consumo bem diferente do medido nos abastecimentos. Ou
+          faltam abastecimentos, ou algum odômetro foi digitado errado — abra a viagem
+          para ver os dois números.
         </p>
       )}
 

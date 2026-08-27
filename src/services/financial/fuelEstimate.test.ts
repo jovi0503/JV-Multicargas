@@ -3,6 +3,7 @@ import {
   estimateTripFuel,
   estimateTripsFuel,
   hasRealDiesel,
+  fuelGapCents,
   reconcileTripFuel as estimateTripFuelReconcile,
 } from './fuelEstimate'
 import type { FuelEfficiency } from './reportCalculations'
@@ -233,5 +234,27 @@ describe('reconcileTripFuel — divergência de consumo', () => {
     })
     expect(r?.impliedKmPerLiter).toBeCloseTo(2.9, 1)
     expect(r?.divergent).toBe(true)
+  })
+})
+
+describe('fuelGapCents — quanto somar para o diesel ficar completo', () => {
+  const estimativa = { cents: 30_225 } as never
+  const conferencia = (missing: number) => ({ missingCents: missing }) as never
+
+  it('sem diesel lançado, soma a estimativa inteira', () => {
+    expect(fuelGapCents(estimativa, undefined)).toBe(30_225)
+  })
+
+  it('com diesel parcial, soma só o que falta', () => {
+    expect(fuelGapCents(undefined, conferencia(6_779_36))).toBe(677_936)
+  })
+
+  it('gastou mais que o esperado: não subtrai', () => {
+    // O lançado é real; o esperado é que era estimativa.
+    expect(fuelGapCents(undefined, conferencia(-50_000))).toBe(0)
+  })
+
+  it('sem base nenhuma, não mexe no número', () => {
+    expect(fuelGapCents(undefined, undefined)).toBe(0)
   })
 })

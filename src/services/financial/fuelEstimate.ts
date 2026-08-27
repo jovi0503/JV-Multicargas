@@ -186,3 +186,58 @@ export function reconcileTripFuel({
       DIVERGENCE_THRESHOLD,
   }
 }
+
+/** Em lote, para a tabela de viagens. Espelha `estimateTripsFuel`. */
+export function reconcileTripsFuel({
+  trips,
+  expenses,
+  efficiency,
+  fleetKmPerLiter,
+  pricePerLiterCents,
+  dieselCategoryId,
+}: {
+  trips: Trip[]
+  expenses: Expense[]
+  efficiency: Map<string, FuelEfficiency>
+  fleetKmPerLiter: number | null
+  pricePerLiterCents: number | null
+  dieselCategoryId?: string
+}): Map<string, FuelReconciliation> {
+  const byTrip = new Map<string, Expense[]>()
+  for (const expense of expenses) {
+    if (!expense.tripId) continue
+    const list = byTrip.get(expense.tripId)
+    if (list) list.push(expense)
+    else byTrip.set(expense.tripId, [expense])
+  }
+
+  const result = new Map<string, FuelReconciliation>()
+  for (const trip of trips) {
+    const check = reconcileTripFuel({
+      trip,
+      efficiency,
+      fleetKmPerLiter,
+      pricePerLiterCents,
+      tripExpenses: byTrip.get(trip.id) ?? [],
+      dieselCategoryId,
+    })
+    if (check) result.set(trip.id, check)
+  }
+  return result
+}
+
+/**
+ * Quanto somar aos gastos para o diesel ficar completo.
+ *
+ * Sem diesel lancado, e a estimativa inteira. Com diesel parcial, e so o que
+ * falta. Gastou mais que o esperado? Nao subtrai nada — o lancado e real, e o
+ * esperado e que era estimativa.
+ */
+export function fuelGapCents(
+  estimate: FuelEstimate | undefined,
+  check: FuelReconciliation | undefined
+): number {
+  if (estimate) return estimate.cents
+  if (check) return Math.max(0, check.missingCents)
+  return 0
+}
