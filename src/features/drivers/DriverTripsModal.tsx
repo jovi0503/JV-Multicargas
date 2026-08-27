@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react'
-import { Route } from 'lucide-react'
+import { FileDown, Route } from 'lucide-react'
 import { Link } from 'react-router'
 import { Modal } from '@/components/ui/Modal'
 import { PeriodSelect } from '@/components/ui/PeriodSelect'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
 import { useExpenses } from '@/features/expenses/useExpenses'
 import { useTrips } from '@/features/trips/useTrips'
-import { addDaysToKey } from '@/lib/date'
+import { addDaysToKey, toDateKey } from '@/lib/date'
 import { formatCurrency, formatDateKey, formatKm } from '@/lib/format'
 import { resolvePeriod } from '@/lib/period'
+import { formatDocument } from '@/lib/validation'
+import { useWorkspace } from '@/features/workspace/useWorkspace'
+import { buildStatementHtml, printStatement } from './driverStatement'
 import type { Driver } from '@/types'
 
 /**
@@ -28,6 +31,8 @@ export function DriverTripsModal({
   onClose: () => void
 }) {
   const [periodId, setPeriodId] = useState('month')
+  const [printError, setPrintError] = useState<string | null>(null)
+  const { name: company } = useWorkspace()
   const period = useMemo(() => resolvePeriod(periodId), [periodId])
   const widePeriod = useMemo(
     () => ({
@@ -79,6 +84,38 @@ export function DriverTripsModal({
   const loading = trips.isLoading || expenses.isLoading
   const failed = trips.isError || expenses.isError
 
+  function exportPdf() {
+    if (!driver || !data) return
+    setPrintError(null)
+
+    const html = buildStatementHtml({
+      company,
+      driverName: driver.name,
+      // formatDocument devolve "—" quando não há CPF, e "CPF: —" impresso num
+      // documento parece campo que ficou por preencher. Melhor omitir a linha.
+      driverDocument: driver.cpf ? formatDocument(driver.cpf) : undefined,
+      periodLabel: period.label,
+      startDateKey: period.startDateKey,
+      endDateKey: period.endDateKey,
+      lines: data.rows.map(({ trip, costCents }) => ({
+        label: trip.name || trip.destination || trip.routeLabel || trip.code,
+        dateKey: trip.startDateKey,
+        distanceKm: trip.distanceKm,
+        costCents,
+      })),
+      totalCents: data.totalCents,
+      looseCents: data.looseCents,
+      distanceKm: data.distanceKm,
+      issuedAtKey: toDateKey(new Date()),
+    })
+
+    if (!printStatement(html)) {
+      setPrintError(
+        'O navegador bloqueou a janela do documento. Libere pop-ups para este site e tente de novo.'
+      )
+    }
+  }
+
   return (
     <Modal
       open={driver !== null}
@@ -88,7 +125,19 @@ export function DriverTripsModal({
       size="xl"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <PeriodSelect value={periodId} onChange={setPeriodId} />
+        <div className="flex items-center gap-2">
+          <PeriodSelect value={periodId} onChange={setPeriodId} />
+
+          <button
+            type="button"
+            onClick={exportPdf}
+            disabled={!data || data.rows.length === 0 || loading || failed}
+            className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink hover:bg-background disabled:opacity-40"
+          >
+            <FileDown className="size-4" />
+            Exportar PDF
+          </button>
+        </div>
 
         {data && !loading && !failed && (
           <p className="text-sm text-muted">
@@ -101,6 +150,12 @@ export function DriverTripsModal({
           </p>
         )}
       </div>
+
+      {printError && (
+        <p className="mb-3 rounded-lg border border-warning/30 bg-amber-50 px-3 py-2 text-sm text-warning">
+          {printError}
+        </p>
+      )}
 
       {failed ? (
         <ErrorState
