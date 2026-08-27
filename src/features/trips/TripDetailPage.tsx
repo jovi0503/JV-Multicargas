@@ -25,7 +25,7 @@ import {
 } from '@/lib/format'
 import { useDieselCategoryId } from '@/features/fuel/useFuelLogs'
 import { useFreightDefaults } from '@/features/freight/useFreightDefaults'
-import { estimateTripFuel } from '@/services/financial/fuelEstimate'
+import { estimateTripFuel, reconcileTripFuel } from '@/services/financial/fuelEstimate'
 import {
   calculateTripProfitability,
   isProvisional,
@@ -99,6 +99,26 @@ export function TripDetailPage() {
             fleetKmPerLiter: fuelDefaults.fleetKmPerLiter,
             pricePerLiterCents: fuelDefaults.lastDieselPriceCents,
             tripExpenses: tripExpenses,
+            dieselCategoryId,
+          })
+        : null,
+    [trip, tripExpenses, fuelDefaults, dieselCategoryId]
+  )
+
+  /*
+   * Confere o diesel lancado contra o que o percurso deveria consumir.
+   * Complementa a estimativa acima: aquela age quando NAO ha diesel; esta,
+   * quando ha, mas pode estar incompleto.
+   */
+  const fuelCheck = useMemo(
+    () =>
+      trip
+        ? reconcileTripFuel({
+            trip,
+            efficiency: fuelDefaults.efficiency,
+            fleetKmPerLiter: fuelDefaults.fleetKmPerLiter,
+            pricePerLiterCents: fuelDefaults.lastDieselPriceCents,
+            tripExpenses,
             dieselCategoryId,
           })
         : null,
@@ -241,6 +261,67 @@ export function TripDetailPage() {
               entrar. Marque a viagem como concluída para o número fechar.
             </p>
           </div>
+        </div>
+      )}
+
+      {/* Diesel lançado x esperado. Só aparece quando a viagem TEM diesel —
+          sem diesel, quem responde é o bloco de estimativa mais abaixo. */}
+      {fuelCheck && (
+        <div className="mb-5 rounded-xl border border-line bg-surface px-5 py-4">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            <div>
+              <p className="font-mono text-[11px] font-bold tracking-wider text-muted uppercase">
+                Diesel lançado
+              </p>
+              <p className="tabular mt-0.5 text-xl font-bold text-ink">
+                {formatCurrency(fuelCheck.spentCents)}
+              </p>
+            </div>
+
+            <div>
+              <p className="font-mono text-[11px] font-bold tracking-wider text-muted uppercase">
+                Esperado pelo percurso
+              </p>
+              <p className="tabular mt-0.5 text-xl font-bold text-muted">
+                ~ {formatCurrency(fuelCheck.expectedCents)}
+              </p>
+            </div>
+
+            <div>
+              <p className="font-mono text-[11px] font-bold tracking-wider text-muted uppercase">
+                {fuelCheck.missingCents > 0 ? 'Faltaria lançar' : 'Lançado a mais'}
+              </p>
+              <p
+                className={cn(
+                  'tabular mt-0.5 text-xl font-bold',
+                  fuelCheck.missingCents > 0 ? 'text-warning' : 'text-emerald-600'
+                )}
+              >
+                ~ {formatCurrency(Math.abs(fuelCheck.missingCents))}
+              </p>
+            </div>
+
+            <p className="min-w-0 flex-1 text-xs text-muted">
+              {formatKm(trip.distanceKm)} · consumo medido{' '}
+              {formatKmPerLiter(fuelCheck.measuredKmPerLiter)} · diesel a{' '}
+              {formatCurrency(fuelDefaults.lastDieselPriceCents)}/L
+            </p>
+          </div>
+
+          {/* A contradição é o achado mais valioso: ou faltam abastecimentos,
+              ou a medição de consumo está errada. O sistema não sabe qual. */}
+          {fuelCheck.divergent && (
+            <p className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-warning">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" />
+              <span>
+                O diesel lançado nesta viagem dá{' '}
+                <b>{formatKmPerLiter(fuelCheck.impliedKmPerLiter)}</b>, bem diferente
+                dos <b>{formatKmPerLiter(fuelCheck.measuredKmPerLiter)}</b> medidos nos
+                abastecimentos. Ou faltam abastecimentos nesta viagem, ou o odômetro de
+                algum abastecimento foi digitado errado — vale conferir os dois.
+              </span>
+            </p>
+          )}
         </div>
       )}
 

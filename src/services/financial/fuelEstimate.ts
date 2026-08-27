@@ -110,3 +110,79 @@ export function estimateTripsFuel({
   }
   return result
 }
+
+export type FuelReconciliation = {
+  /** Diesel realmente lancado na viagem. */
+  spentCents: number
+  /** O que o percurso deveria consumir, pelo consumo medido do veiculo. */
+  expectedCents: number
+  /** Positivo = falta lancar; negativo = lancado a mais que o esperado. */
+  missingCents: number
+  /** Consumo que o diesel lancado implica para o km da viagem. */
+  impliedKmPerLiter: number
+  /** Consumo medido nos abastecimentos de tanque cheio. */
+  measuredKmPerLiter: number
+  /**
+   * Os dois consumos discordam a ponto de um deles estar errado.
+   *
+   * Nao diz QUAL: pode faltar abastecimento na viagem, ou o odometro de um
+   * abastecimento pode ter sido digitado errado. Quem sabe e o dono.
+   */
+  divergent: boolean
+}
+
+/**
+ * A partir de quanto os dois consumos discordam vale avisar.
+ *
+ * ponytail: limiar fixo de 25%. Diferenca menor cabe em carga, relevo e
+ * transito; maior costuma ser dado errado. Se gerar aviso demais na pratica,
+ * virar configuracao por veiculo.
+ */
+const DIVERGENCE_THRESHOLD = 0.25
+
+/**
+ * Confere o diesel lancado contra o que o percurso deveria consumir.
+ *
+ * Complementa `estimateTripFuel`, que so age quando NAO ha diesel lancado.
+ * Aqui e o contrario: a viagem tem diesel, mas pode estar incompleto — e o
+ * caso da viagem em andamento, onde o gasto ainda esta chegando.
+ *
+ * `null` quando falta base para comparar: sem km, sem preco, sem consumo
+ * medido ou sem diesel lancado.
+ */
+export function reconcileTripFuel({
+  trip,
+  efficiency,
+  fleetKmPerLiter,
+  pricePerLiterCents,
+  tripExpenses,
+  dieselCategoryId,
+}: FuelEstimateInput): FuelReconciliation | null {
+  const km = trip.distanceKm ?? 0
+  if (km <= 0) return null
+  if (!pricePerLiterCents || pricePerLiterCents <= 0) return null
+  if (!dieselCategoryId) return null
+
+  const spentCents = tripExpenses
+    .filter((e) => e.categoryId === dieselCategoryId)
+    .reduce((acc, e) => acc + e.amountCents, 0)
+  if (spentCents <= 0) return null
+
+  const measured = trip.vehicleId ? efficiency.get(trip.vehicleId)?.kmPerLiter : null
+  const measuredKmPerLiter = measured && measured > 0 ? measured : fleetKmPerLiter
+  if (!measuredKmPerLiter || measuredKmPerLiter <= 0) return null
+
+  const expectedCents = Math.round((km / measuredKmPerLiter) * pricePerLiterCents)
+  const impliedKmPerLiter = (km * pricePerLiterCents) / spentCents
+
+  return {
+    spentCents,
+    expectedCents,
+    missingCents: expectedCents - spentCents,
+    impliedKmPerLiter,
+    measuredKmPerLiter,
+    divergent:
+      Math.abs(impliedKmPerLiter - measuredKmPerLiter) / measuredKmPerLiter >
+      DIVERGENCE_THRESHOLD,
+  }
+}

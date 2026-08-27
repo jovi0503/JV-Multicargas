@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { estimateTripFuel, estimateTripsFuel, hasRealDiesel } from './fuelEstimate'
+import {
+  estimateTripFuel,
+  estimateTripsFuel,
+  hasRealDiesel,
+  reconcileTripFuel as estimateTripFuelReconcile,
+} from './fuelEstimate'
 import type { FuelEfficiency } from './reportCalculations'
 import type { Expense, Trip } from '@/types'
 
@@ -39,7 +44,7 @@ const base = {
   efficiency: eff(MEDIDO),
   fleetKmPerLiter: MEDIDO,
   pricePerLiterCents: PRECO,
-  tripExpenses: [],
+  tripExpenses: [] as Expense[],
   dieselCategoryId: 'diesel',
 }
 
@@ -153,5 +158,80 @@ describe('estimateTripsFuel — lote', () => {
       dieselCategoryId: 'diesel',
     })
     expect(result.size).toBe(0)
+  })
+})
+
+/** Atalho: a base padrao, trocando so o que o teste precisa. */
+const estimateBase = (over: Partial<typeof base>) =>
+  estimateTripFuelReconcile({ trip: trip(), ...base, ...over })
+
+describe('reconcileTripFuel — lançado vs esperado', () => {
+  const diesel = (cents: number, id = 'd1'): Expense =>
+    expense({ id, categoryId: 'diesel', amountCents: cents })
+
+  it('diz quanto falta pelo consumo medido', () => {
+    // 140 km / 3,057 km/L = 45,795 L x R$ 6,60 = R$ 302,25 esperados.
+    const r = estimateBase({ tripExpenses: [diesel(20_000)] })
+    expect(r?.spentCents).toBe(20_000)
+    expect(r?.expectedCents).toBe(ESPERADO)
+    expect(r?.missingCents).toBe(ESPERADO - 20_000)
+  })
+
+  it('lançado a mais devolve diferença negativa', () => {
+    const r = estimateBase({ tripExpenses: [diesel(50_000)] })
+    expect(r!.missingCents).toBeLessThan(0)
+  })
+
+  it('soma vários abastecimentos da mesma viagem', () => {
+    const r = estimateBase({
+      tripExpenses: [diesel(10_000, 'a'), diesel(15_000, 'b')],
+    })
+    expect(r?.spentCents).toBe(25_000)
+  })
+
+  it('ignora despesa que não é diesel', () => {
+    const r = estimateBase({
+      tripExpenses: [diesel(20_000), expense({ id: 'x', categoryId: 'motorista' })],
+    })
+    expect(r?.spentCents).toBe(20_000)
+  })
+
+  it('sem diesel lançado não há o que conferir', () => {
+    // Esse caso é do estimateTripFuel, não daqui.
+    expect(estimateBase({ tripExpenses: [] })).toBeNull()
+  })
+})
+
+describe('reconcileTripFuel — divergência de consumo', () => {
+  const diesel = (cents: number): Expense =>
+    expense({ id: 'd1', categoryId: 'diesel', amountCents: cents })
+
+  it('consumo compatível não dispara aviso', () => {
+    // Gastou o esperado: consumo implícito == medido.
+    const r = estimateBase({ tripExpenses: [diesel(ESPERADO)] })
+    expect(r?.divergent).toBe(false)
+    expect(r?.impliedKmPerLiter).toBeCloseTo(MEDIDO, 2)
+  })
+
+  it('gasto muito abaixo do esperado dispara aviso', () => {
+    // Metade do diesel esperado => consumo implícito é o dobro do medido.
+    const r = estimateBase({ tripExpenses: [diesel(Math.round(ESPERADO / 2))] })
+    expect(r?.divergent).toBe(true)
+    expect(r!.impliedKmPerLiter).toBeGreaterThan(r!.measuredKmPerLiter)
+  })
+
+  it('caso real do ST01-6X2: medição errada aparece como divergência', () => {
+    // 2.598 km, R$ 5.820,42 de diesel a R$ 6,49/L => 2,90 km/L implícito.
+    // A medição dos abastecimentos deu 1,34 km/L — mais que o dobro.
+    const r = estimateTripFuelReconcile({
+      trip: trip({ distanceKm: 2598 }),
+      efficiency: eff(1.34),
+      fleetKmPerLiter: 1.34,
+      pricePerLiterCents: 649,
+      tripExpenses: [diesel(582_042)],
+      dieselCategoryId: 'diesel',
+    })
+    expect(r?.impliedKmPerLiter).toBeCloseTo(2.9, 1)
+    expect(r?.divergent).toBe(true)
   })
 })
