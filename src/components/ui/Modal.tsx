@@ -24,7 +24,7 @@ export function Modal({
   description?: string
   children: ReactNode
   footer?: ReactNode
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | 'xl'
 }) {
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -54,7 +54,9 @@ export function Modal({
         'open:flex open:flex-col',
         size === 'sm' && 'max-w-sm',
         size === 'md' && 'max-w-lg',
-        size === 'lg' && 'max-w-2xl'
+        size === 'lg' && 'max-w-2xl',
+        // Para listar: cabe rota, data e valor sem apertar nenhum dos tres.
+        size === 'xl' && 'max-w-4xl'
       )}
     >
       <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4">

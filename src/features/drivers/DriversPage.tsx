@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/states'
 import { firestoreErrorMessage } from '@/firebase/errors'
 import { formatDocument } from '@/lib/validation'
 import { DriverFormModal } from './DriverFormModal'
+import { DriverTripsModal } from './DriverTripsModal'
 import { useDeleteDriver, useDrivers } from './useDrivers'
 import type { Driver } from '@/types'
 
@@ -21,13 +22,24 @@ export function DriversPage() {
   const [formOpen, setFormOpen] = useState(false)
   const [deleting, setDeleting] = useState<Driver | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [viewing, setViewing] = useState<Driver | null>(null)
 
   const columns: Column<Driver>[] = [
     {
       key: 'name',
       header: 'Motorista',
       sortValue: (d) => d.name,
-      render: (d) => <span className="font-medium text-ink">{d.name}</span>,
+      // Botão, não div clicável: entra na navegação por teclado e é anunciado
+      // como ação por leitor de tela.
+      render: (d) => (
+        <button
+          type="button"
+          onClick={() => setViewing(d)}
+          className="text-left font-medium text-ink hover:text-blue hover:underline"
+        >
+          {d.name}
+        </button>
+      ),
     },
     {
       key: 'phone',
@@ -163,6 +175,8 @@ export function DriversPage() {
       />
 
       <DriverFormModal open={formOpen} driver={editing} onClose={() => setFormOpen(false)} />
+
+      <DriverTripsModal driver={viewing} onClose={() => setViewing(null)} />
 
       <ConfirmDialog
         open={Boolean(deleting)}
