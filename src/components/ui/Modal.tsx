@@ -48,7 +48,11 @@ export function Modal({
         // m-auto: o <dialog> nativo se centraliza com margin auto, e o preflight
         // do Tailwind zera margin em tudo. Sem isto ele cola no canto superior
         // esquerdo — parece bug de posicionamento, e e o reset comendo a margem.
-        'm-auto w-[calc(100vw-2rem)] max-h-[calc(100vh-4rem)] rounded-2xl bg-surface p-0 text-ink backdrop:bg-navy/50',
+        // dvh e nao vh: no Safari do iPhone, 100vh e a altura SEM a barra de
+        // endereco, entao um modal alto passa por baixo dela. dvh acompanha o
+        // que esta realmente visivel, e o scroll da pagina fica travado
+        // enquanto o dialog esta aberto, entao o valor nao oscila.
+        'm-auto w-[calc(100vw-2rem)] max-h-[calc(100dvh-4rem)] rounded-2xl bg-surface p-0 text-ink backdrop:bg-navy/50',
         // open:flex e nao flex: `display` fixo venceria a regra do navegador
         // que esconde dialog sem [open], e o modal apareceria sempre.
         'open:flex open:flex-col',
@@ -74,9 +78,19 @@ export function Modal({
         </button>
       </div>
 
-      {/* Rola so o miolo: cabecalho e rodape ficam sempre visiveis, entao o
-          botao Salvar nao some quando o formulario e longo. */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">{children}</div>
+      {/*
+        Rola so o miolo: cabecalho e rodape ficam sempre visiveis, entao o
+        botao Salvar nao some quando o formulario e longo.
+
+        `flex-auto` e nao `flex-1`. O dialog tem so max-height, entao e um flex
+        container de altura AUTOMATICA — e ai os dois motores discordam: com
+        `flex-1` (flex-basis: 0) o Blink usa a altura do conteudo para medir o
+        container, mas o WebKit colapsa o item. No iPhone o miolo sumia e
+        sobrava so o cabecalho, com o resto cortado. `flex-auto` tira a base do
+        proprio conteudo e funciona nos dois; com `min-h-0` ele ainda encolhe e
+        rola quando bate no max-height.
+      */}
+      <div className="min-h-0 flex-auto overflow-y-auto px-5 py-5">{children}</div>
 
       {footer && (
         <div className="flex shrink-0 justify-end gap-2 border-t border-line px-5 py-4">
