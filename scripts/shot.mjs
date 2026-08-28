@@ -28,15 +28,19 @@ const CHROME =
   process.env.CHROME_PATH ?? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 const BASE = process.env.APP_URL ?? 'http://localhost:5173'
 
+// Largura da janela, para conferir o layout estreito sem editar o script.
+const W = Number(process.env.SHOT_WIDTH ?? 1600)
+const H = Number(process.env.SHOT_HEIGHT ?? 1000)
+
 const browser = await puppeteer.launch({
   executablePath: CHROME,
   headless: true,
-  args: ['--window-size=1600,1000'],
+  args: [`--window-size=${W},${H}`],
 })
 
 try {
   const page = await browser.newPage()
-  await page.setViewport({ width: 1600, height: 1000, deviceScaleFactor: 1 })
+  await page.setViewport({ width: W, height: H, deviceScaleFactor: 1 })
 
   const errors = []
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))

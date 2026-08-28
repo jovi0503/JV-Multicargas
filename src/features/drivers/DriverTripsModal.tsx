@@ -182,16 +182,25 @@ export function DriverTripsModal({
         <>
           <ul className="divide-y divide-line">
             {data.rows.map(({ trip, costCents }) => (
-              <li key={trip.id} className="flex items-center gap-4 py-2.5">
+              /*
+                 Em tela estreita as tres colunas fixas (data, km, valor) somam
+                 mais que a largura util do modal, e o nome com flex-1 encolhia
+                 ate sumir: sobrava uma lista de numeros sem dizer de qual
+                 viagem. Aqui o nome ocupa a linha inteira e os numeros descem
+                 para a segunda; em tela larga volta a ser uma linha so.
+              */
+              <li key={trip.id} className="flex flex-wrap items-center gap-x-4 py-2.5">
                 <Link
                   to={`/viagens/${trip.id}`}
                   onClick={onClose}
-                  className="min-w-0 flex-1 truncate font-medium text-ink hover:text-blue hover:underline"
+                  className="w-full truncate font-medium text-ink hover:text-blue hover:underline sm:w-auto sm:min-w-0 sm:flex-1"
                 >
                   {trip.name || trip.destination || trip.routeLabel || trip.code}
                 </Link>
 
-                <span className="tabular shrink-0 text-sm text-muted">
+                {/* mr-auto so tem efeito na linha que sobra espaco — a segunda,
+                    no layout estreito. Em tela larga o nome ja consumiu a folga. */}
+                <span className="tabular mr-auto shrink-0 text-sm text-muted">
                   {formatDateKey(trip.startDateKey)}
                 </span>
 
