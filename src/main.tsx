@@ -1,10 +1,11 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { AppRouter } from './app/router'
-import { AuthProvider } from './features/auth/AuthProvider'
-import { WorkspaceProvider } from './features/workspace/WorkspaceProvider'
-import './index.css'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AppRouter } from "./app/router";
+import { SystemLocked } from "./components/SystemLocked";
+import { AuthProvider } from "./features/auth/AuthProvider";
+import { WorkspaceProvider } from "./features/workspace/WorkspaceProvider";
+import "./index.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,17 +31,40 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
     },
   },
-})
+});
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        {/* Depende da sessao: o workspace vem de users/{uid} */}
-        <WorkspaceProvider>
-          <AppRouter />
-        </WorkspaceProvider>
-      </AuthProvider>
-    </QueryClientProvider>
-  </StrictMode>
-)
+const root = createRoot(document.getElementById("root")!);
+
+/*
+ * A trava vem antes de tudo, de proposito.
+ *
+ * Cortar aqui — e nao numa rota ou dentro do ProtectedRoute — garante que
+ * nenhum provider monta: sem AuthProvider nao ha `onAuthStateChanged`, sem
+ * QueryClientProvider nao ha consulta, sem router nao ha URL que escape. Quem
+ * ja estava logado tambem cai aqui, porque a sessao nunca chega a ser lida.
+ *
+ * Falha para o lado destravado de proposito: variavel ausente (maquina nova,
+ * .env incompleto) deixa o sistema no ar. Travar por acidente e pior que
+ * destravar por acidente.
+ */
+if (import.meta.env.VITE_SYSTEM_LOCKED === "1") {
+  document.title = "Sistema indisponível";
+  root.render(
+    <StrictMode>
+      <SystemLocked />
+    </StrictMode>,
+  );
+} else {
+  root.render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          {/* Depende da sessao: o workspace vem de users/{uid} */}
+          <WorkspaceProvider>
+            <AppRouter />
+          </WorkspaceProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+}
