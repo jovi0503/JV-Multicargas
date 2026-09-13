@@ -24,6 +24,7 @@ const iconButton =
 export function RevenuesPage() {
   const [periodId, setPeriodId] = useState('month')
   const [statusFilter, setStatusFilter] = useState<'' | RevenueStatus>('')
+  const [clientFilter, setClientFilter] = useState('')
 
   const period = useMemo(() => resolvePeriod(periodId), [periodId])
   const { data, isLoading, isError, refetch } = useRevenues(period)
@@ -51,8 +52,13 @@ export function RevenuesPage() {
   )
 
   const rows = useMemo(
-    () => (data ?? []).filter((r) => !statusFilter || r.status === statusFilter),
-    [data, statusFilter]
+    () =>
+      (data ?? []).filter(
+        (r) =>
+          (!statusFilter || r.status === statusFilter) &&
+          (!clientFilter || r.clientId === clientFilter)
+      ),
+    [data, statusFilter, clientFilter]
   )
 
   /** §26 — cancelada não entra no faturamento. */
@@ -171,19 +177,34 @@ export function RevenuesPage() {
           getText: (r) => `${r.description ?? ''} ${r.clientId ? (clientName.get(r.clientId) ?? '') : ''}`,
         }}
         toolbar={
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as '' | RevenueStatus)}
-            className={selectClass}
-            aria-label="Situação"
-          >
-            <option value="">Todas as situações</option>
-            {(Object.keys(REVENUE_STATUS) as RevenueStatus[]).map((value) => (
-              <option key={value} value={value}>
-                {REVENUE_STATUS[value].label}
-              </option>
-            ))}
-          </select>
+          <>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as '' | RevenueStatus)}
+              className={selectClass}
+              aria-label="Situação"
+            >
+              <option value="">Todas as situações</option>
+              {(Object.keys(REVENUE_STATUS) as RevenueStatus[]).map((value) => (
+                <option key={value} value={value}>
+                  {REVENUE_STATUS[value].label}
+                </option>
+              ))}
+            </select>
+            <select
+              value={clientFilter}
+              onChange={(e) => setClientFilter(e.target.value)}
+              className={selectClass}
+              aria-label="Cliente"
+            >
+              <option value="">Todos os clientes</option>
+              {(clients ?? []).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </>
         }
         empty={
           <EmptyState

@@ -3,7 +3,7 @@
  * Todo preset vira o mesmo par de dateKeys; nenhuma tela inventa o seu.
  */
 import { endOfWeek, startOfWeek, subMonths } from 'date-fns'
-import { MONTH_NAMES, monthPeriod, toDateKey } from './date'
+import { addDaysToKey, MONTH_NAMES, monthPeriod, toDateKey } from './date'
 
 export type PeriodRange = {
   startDateKey: string
@@ -14,6 +14,7 @@ export type PeriodRange = {
 export type PeriodPresetId =
   | 'today'
   | 'week'
+  | 'fortnight'
   | 'month'
   | 'prev-month'
   | 'last-3'
@@ -54,6 +55,10 @@ export function resolvePeriod(id: string): PeriodRange {
         endDateKey: toDateKey(endOfWeek(now, { weekStartsOn: 1 })),
         label: 'Esta semana',
       }
+    case 'fortnight': {
+      const key = toDateKey(now)
+      return { startDateKey: addDaysToKey(key, -14), endDateKey: key, label: 'Quinzena' }
+    }
     case 'prev-month': {
       const prev = subMonths(now, 1)
       const range = monthPeriod(prev.getFullYear(), prev.getMonth() + 1)
@@ -114,6 +119,7 @@ export function periodOptions() {
     presets: [
       { id: 'today', label: 'Hoje' },
       { id: 'week', label: 'Esta semana' },
+      { id: 'fortnight', label: 'Quinzena' },
       { id: 'month', label: 'Este mês' },
       { id: 'prev-month', label: 'Mês anterior' },
       { id: 'last-3', label: 'Últimos 3 meses' },

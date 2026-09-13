@@ -64,22 +64,29 @@ export function DriverTripsModal({
       }))
       .sort((a, b) => b.trip.startDateKey.localeCompare(a.trip.startDateKey))
 
-    /*
-     * O total soma TODAS as despesas do motorista no periodo, nao so as
-     * amarradas a uma viagem. Somar apenas as da lista faria o total divergir
-     * do que ele custou de verdade — e um adiantamento sem viagem sumiria da
-     * conta sem deixar rastro.
-     */
-    const totalCents = driverExpenses.reduce((acc, e) => acc + e.amountCents, 0)
     const inTripsCents = rows.reduce((acc, r) => acc + r.costCents, 0)
+
+    /*
+     * "Solta" so conta despesa sem tripId E dentro do periodo exato escolhido.
+     * A margem de LINKED_ENTRY_MARGIN_DAYS existe para achar despesa de viagem
+     * lancada com atraso — nao serve pra despesa solta, que nao tem viagem
+     * pra justificar puxar dado de 20 dias pra la e pra ca. Sem este filtro,
+     * um "Hoje" mostrava adiantamentos de 3 semanas como se fossem de hoje.
+     */
+    const looseCents = driverExpenses
+      .filter(
+        (e) =>
+          !e.tripId && e.dateKey >= period.startDateKey && e.dateKey <= period.endDateKey
+      )
+      .reduce((acc, e) => acc + e.amountCents, 0)
 
     return {
       rows,
-      totalCents,
-      looseCents: totalCents - inTripsCents,
+      totalCents: inTripsCents + looseCents,
+      looseCents,
       distanceKm: rows.reduce((acc, r) => acc + (r.trip.distanceKm ?? 0), 0),
     }
-  }, [driver, trips.data, expenses.data])
+  }, [driver, trips.data, expenses.data, period])
 
   const loading = trips.isLoading || expenses.isLoading
   const failed = trips.isError || expenses.isError
