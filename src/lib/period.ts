@@ -4,6 +4,7 @@
  */
 import { endOfWeek, startOfWeek, subMonths } from 'date-fns'
 import { addDaysToKey, MONTH_NAMES, monthPeriod, toDateKey } from './date'
+import { formatDateKey } from './format'
 
 export type PeriodRange = {
   startDateKey: string
@@ -44,6 +45,17 @@ export function resolvePeriod(id: string): PeriodRange {
     const [y, m] = id.slice(6).split('-').map(Number)
     const range = monthPeriod(y, m)
     return { ...range, label: `${MONTH_NAMES[m - 1]} de ${y}` }
+  }
+
+  // "custom:2026-09-01:2026-09-10" — intervalo escolhido no botao "Escolher período"
+  if (id.startsWith('custom:')) {
+    const [, a, b] = id.split(':')
+    const [startDateKey, endDateKey] = a <= b ? [a, b] : [b, a]
+    return {
+      startDateKey,
+      endDateKey,
+      label: `${formatDateKey(startDateKey)} – ${formatDateKey(endDateKey)}`,
+    }
   }
 
   switch (id as PeriodPresetId) {

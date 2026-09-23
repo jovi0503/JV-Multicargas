@@ -46,3 +46,19 @@ describe('quinzena de calendário do mês', () => {
     })
   })
 })
+
+describe('período personalizado', () => {
+  it('usa as datas escolhidas', () => {
+    expect(resolvePeriod('custom:2026-09-01:2026-09-10')).toEqual({
+      startDateKey: '2026-09-01',
+      endDateKey: '2026-09-10',
+      label: '01/09/2026 – 10/09/2026',
+    })
+  })
+
+  it('inverte se o fim vier antes do início', () => {
+    const range = resolvePeriod('custom:2026-09-10:2026-09-01')
+    expect(range.startDateKey).toBe('2026-09-01')
+    expect(range.endDateKey).toBe('2026-09-10')
+  })
+})
