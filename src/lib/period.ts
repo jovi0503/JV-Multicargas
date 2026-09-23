@@ -15,6 +15,8 @@ export type PeriodPresetId =
   | 'today'
   | 'week'
   | 'fortnight'
+  | 'half-1'
+  | 'half-2'
   | 'month'
   | 'prev-month'
   | 'last-3'
@@ -58,6 +60,27 @@ export function resolvePeriod(id: string): PeriodRange {
     case 'fortnight': {
       const key = toDateKey(now)
       return { startDateKey: addDaysToKey(key, -14), endDateKey: key, label: 'Quinzena' }
+    }
+    /*
+     * Quinzena de calendario do mes corrente: 1-15 e 16-fim. A que esta em
+     * curso para no dia de hoje em vez de ir ate o fim — mostrar dia 20 a 30
+     * antes de o mes acabar seria mostrar dado que ainda nao aconteceu. A
+     * outra metade, ja fechada, mostra o intervalo inteiro.
+     */
+    case 'half-1': {
+      const mm = String(month).padStart(2, '0')
+      const end = String(Math.min(now.getDate(), 15)).padStart(2, '0')
+      return { startDateKey: `${year}-${mm}-01`, endDateKey: `${year}-${mm}-${end}`, label: '1ª quinzena' }
+    }
+    case 'half-2': {
+      const mm = String(month).padStart(2, '0')
+      const lastDay = new Date(year, month, 0).getDate()
+      const end = now.getDate() >= 16 ? Math.min(now.getDate(), lastDay) : lastDay
+      return {
+        startDateKey: `${year}-${mm}-16`,
+        endDateKey: `${year}-${mm}-${String(end).padStart(2, '0')}`,
+        label: '2ª quinzena',
+      }
     }
     case 'prev-month': {
       const prev = subMonths(now, 1)
@@ -120,6 +143,8 @@ export function periodOptions() {
       { id: 'today', label: 'Hoje' },
       { id: 'week', label: 'Esta semana' },
       { id: 'fortnight', label: 'Quinzena' },
+      { id: 'half-1', label: '1ª quinzena' },
+      { id: 'half-2', label: '2ª quinzena' },
       { id: 'month', label: 'Este mês' },
       { id: 'prev-month', label: 'Mês anterior' },
       { id: 'last-3', label: 'Últimos 3 meses' },
