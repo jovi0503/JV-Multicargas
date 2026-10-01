@@ -9,8 +9,9 @@ import { EmptyState } from '@/components/ui/states'
 import { firestoreErrorMessage } from '@/firebase/errors'
 import { useVehicles } from '@/features/vehicles/useVehicles'
 import { useNewParam } from '@/hooks/useNewParam'
-import { formatCurrency, formatDateKey, formatKm } from '@/lib/format'
+import { formatCurrency, formatDateKey, formatKm, formatKmPerLiter } from '@/lib/format'
 import { resolvePeriod } from '@/lib/period'
+import { calculateFuelSegments } from '@/services/financial/reportCalculations'
 import { FuelFormModal } from './FuelFormModal'
 import { pricePerLiterCents } from './fuelService'
 import { useDeleteFuelLog, useFuelLogs } from './useFuelLogs'
@@ -49,6 +50,11 @@ export function FuelPage() {
     () => (data ?? []).filter((f) => !vehicleFilter || f.vehicleId === vehicleFilter),
     [data, vehicleFilter]
   )
+
+  // Consumo por abastecimento, nao a media de 6 meses da ficha da viagem —
+  // responde "esse abastecimento especifico rendeu quanto". O mais antigo do
+  // periodo carregado fica sem par anterior, e mostra "—".
+  const segments = useMemo(() => calculateFuelSegments(data ?? []), [data])
 
   const totals = useMemo(() => {
     const list = data ?? []
@@ -90,6 +96,14 @@ export function FuelPage() {
       hideBelow: 1100,
       sortValue: (f) => f.odometerKm,
       render: (f) => formatKm(f.odometerKm),
+    },
+    {
+      key: 'consumption',
+      header: 'Consumo',
+      align: 'right',
+      hideBelow: 1100,
+      sortValue: (f) => segments.get(f.id)?.kmPerLiter,
+      render: (f) => formatKmPerLiter(segments.get(f.id)?.kmPerLiter),
     },
     {
       key: 'liters',

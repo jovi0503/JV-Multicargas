@@ -23,7 +23,9 @@ export type FuelEstimate = {
 }
 
 export type FuelEstimateInput = {
-  trip: Pick<Trip, 'id' | 'distanceKm' | 'vehicleId'>
+  // 'status' so e usado por reconcileTripFuel, mas o tipo e compartilhado —
+  // estimateTripFuel simplesmente ignora o campo.
+  trip: Pick<Trip, 'id' | 'distanceKm' | 'vehicleId' | 'status'>
   efficiency: Map<string, FuelEfficiency>
   fleetKmPerLiter: number | null
   pricePerLiterCents: number | null
@@ -127,6 +129,9 @@ export type FuelReconciliation = {
    *
    * Nao diz QUAL: pode faltar abastecimento na viagem, ou o odometro de um
    * abastecimento pode ter sido digitado errado. Quem sabe e o dono.
+   *
+   * So considera "faltaria lancar" (missingCents > 0) divergente quando a
+   * viagem ja fechou — ver nota em `reconcileTripFuel`.
    */
   divergent: boolean
 }
@@ -149,6 +154,15 @@ const DIVERGENCE_THRESHOLD = 0.25
  *
  * `null` quando falta base para comparar: sem km, sem preco, sem consumo
  * medido ou sem diesel lancado.
+ *
+ * `distanceKm` e o trajeto INTEIRO, preenchido de uma vez na viagem — nao ha
+ * campo de "km rodado ate agora". Entao numa viagem em andamento, faltar
+ * diesel (`missingCents > 0`) e o estado normal: o motorista ainda nao
+ * abasteceu o trajeto todo, nao e erro de lancamento. Ja gastar MAIS diesel
+ * do que o trajeto inteiro deveria consumir (`missingCents < 0`) e esquisito
+ * em qualquer momento — foi assim que a V-0006 pegou um abastecimento que na
+ * verdade era de outra viagem. Por isso so a primeira direcao espera a
+ * viagem fechar; a segunda alerta sempre.
  */
 export function reconcileTripFuel({
   trip,
@@ -174,16 +188,18 @@ export function reconcileTripFuel({
 
   const expectedCents = Math.round((km / measuredKmPerLiter) * pricePerLiterCents)
   const impliedKmPerLiter = (km * pricePerLiterCents) / spentCents
+  const missingCents = expectedCents - spentCents
+
+  const outOfRange =
+    Math.abs(impliedKmPerLiter - measuredKmPerLiter) / measuredKmPerLiter > DIVERGENCE_THRESHOLD
 
   return {
     spentCents,
     expectedCents,
-    missingCents: expectedCents - spentCents,
+    missingCents,
     impliedKmPerLiter,
     measuredKmPerLiter,
-    divergent:
-      Math.abs(impliedKmPerLiter - measuredKmPerLiter) / measuredKmPerLiter >
-      DIVERGENCE_THRESHOLD,
+    divergent: missingCents < 0 ? outOfRange : outOfRange && trip.status === 'completed',
   }
 }
 

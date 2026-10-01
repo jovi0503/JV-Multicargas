@@ -221,6 +221,31 @@ describe('reconcileTripFuel — divergência de consumo', () => {
     expect(r!.impliedKmPerLiter).toBeGreaterThan(r!.measuredKmPerLiter)
   })
 
+  it('viagem em andamento com diesel ainda incompleto não dispara aviso', () => {
+    // Mesmo cenario do teste acima (metade do diesel esperado), mas em
+    // andamento: a viagem ainda nao fechou, entao faltar diesel e normal —
+    // o motorista nao abasteceu o trajeto todo ainda.
+    const r = estimateTripFuelReconcile({
+      trip: trip({ status: 'in_progress' }),
+      ...base,
+      tripExpenses: [diesel(Math.round(ESPERADO / 2))],
+    })
+    expect(r?.missingCents).toBeGreaterThan(0)
+    expect(r?.divergent).toBe(false)
+  })
+
+  it('viagem em andamento com diesel lançado a mais dispara aviso mesmo assim', () => {
+    // Gastou mais que o trajeto INTEIRO deveria consumir, mesmo sem ter
+    // terminado — isso e suspeito em qualquer momento (foi o caso da V-0006).
+    const r = estimateTripFuelReconcile({
+      trip: trip({ status: 'in_progress' }),
+      ...base,
+      tripExpenses: [diesel(ESPERADO * 3)],
+    })
+    expect(r?.missingCents).toBeLessThan(0)
+    expect(r?.divergent).toBe(true)
+  })
+
   it('caso real do ST01-6X2: medição errada aparece como divergência', () => {
     // 2.598 km, R$ 5.820,42 de diesel a R$ 6,49/L => 2,90 km/L implícito.
     // A medição dos abastecimentos deu 1,34 km/L — mais que o dobro.

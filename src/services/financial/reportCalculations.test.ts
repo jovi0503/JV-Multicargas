@@ -3,6 +3,7 @@ import {
   averageProfitPerTrip,
   calculateDestinationProfitability,
   calculateFuelEfficiency,
+  calculateFuelSegments,
   calculateVehicleProfitability,
   rankTripsByProfit,
 } from './reportCalculations'
@@ -249,5 +250,54 @@ describe('consumo entre tanques cheios (km/l)', () => {
     ])
     expect(result.get('v1')?.kmPerLiter).toBe(3)
     expect(result.get('v2')?.kmPerLiter).toBe(2)
+  })
+})
+
+describe('consumo por abastecimento (km/l)', () => {
+  it('usa os litros do abastecimento, nao soma com o anterior', () => {
+    const a = fuel({ vehicleId: 'v1', odometerKm: 100_000, liters: 150 })
+    const b = fuel({ vehicleId: 'v1', odometerKm: 100_600, liters: 200 })
+    const result = calculateFuelSegments([a, b])
+    expect(result.get(b.id)).toEqual({ fuelLogId: b.id, distanceKm: 600, kmPerLiter: 3 })
+  })
+
+  it('encadeia varios trechos, um por abastecimento', () => {
+    const a = fuel({ vehicleId: 'v1', odometerKm: 100_000, liters: 100 })
+    const b = fuel({ vehicleId: 'v1', odometerKm: 100_500, liters: 250 })
+    const c = fuel({ vehicleId: 'v1', odometerKm: 101_100, liters: 200 })
+    const result = calculateFuelSegments([a, b, c])
+    expect(result.get(b.id)?.kmPerLiter).toBe(2)
+    expect(result.get(c.id)?.kmPerLiter).toBe(3)
+  })
+
+  it('primeiro abastecimento do periodo fica sem par anterior', () => {
+    const a = fuel({ vehicleId: 'v1', odometerKm: 100_000, liters: 150 })
+    const result = calculateFuelSegments([a])
+    expect(result.has(a.id)).toBe(false)
+  })
+
+  it('ignora abastecimento sem tanque cheio — trecho pula direto para o proximo cheio', () => {
+    const a = fuel({ vehicleId: 'v1', odometerKm: 100_000, liters: 150 })
+    const partial = fuel({ vehicleId: 'v1', odometerKm: 100_300, liters: 90, fullTank: false })
+    const b = fuel({ vehicleId: 'v1', odometerKm: 100_600, liters: 110 })
+    const result = calculateFuelSegments([a, partial, b])
+    // 600 km (100.000 -> 100.600), nao 300 — o parcial do meio nao quebra o trecho.
+    expect(result.get(b.id)).toEqual({ fuelLogId: b.id, distanceKm: 600, kmPerLiter: 600 / 110 })
+  })
+
+  it('ordena por odometro, nao pela ordem de digitacao', () => {
+    const b = fuel({ vehicleId: 'v1', odometerKm: 100_600, liters: 200 })
+    const a = fuel({ vehicleId: 'v1', odometerKm: 100_000, liters: 150 })
+    const result = calculateFuelSegments([b, a])
+    expect(result.get(b.id)?.kmPerLiter).toBe(3)
+    expect(result.has(a.id)).toBe(false)
+  })
+
+  it('ignora odometro que anda para tras em vez de gerar consumo negativo', () => {
+    const a = fuel({ vehicleId: 'v1', odometerKm: 100_000, liters: 150 })
+    const bugado = fuel({ vehicleId: 'v1', odometerKm: 100_000, liters: 200 })
+    const b = fuel({ vehicleId: 'v1', odometerKm: 100_600, liters: 200 })
+    const result = calculateFuelSegments([a, bugado, b])
+    expect(result.get(b.id)?.distanceKm).toBe(600)
   })
 })

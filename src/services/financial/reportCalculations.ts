@@ -169,6 +169,55 @@ export function calculateFuelEfficiency(logs: FuelLog[]): Map<string, FuelEffici
   return result
 }
 
+export type FuelSegment = {
+  fuelLogId: string
+  distanceKm: number
+  kmPerLiter: number | null
+}
+
+/**
+ * Consumo de UM abastecimento: km rodado desde o tanque cheio anterior do
+ * mesmo veiculo, dividido pelos litros DESTE abastecimento.
+ *
+ * Irma de `calculateFuelEfficiency`, mesma regra (cheio a cheio, ordenado por
+ * odometro), mas devolve o trecho em vez do agregado do periodo inteiro — e
+ * o numero que a cliente calcula na mao quando confere "esse abastecimento
+ * especifico rendeu quanto", que a media de 6 meses nao responde.
+ *
+ * Abastecimento sem par anterior NO PERIODO CARREGADO fica de fora — mesma
+ * limitacao de `calculateFuelEfficiency`. Em `FuelPage`, que carrega so o mes
+ * por padrao, isso significa que o abastecimento mais antigo do mes sempre
+ * fica sem consumo calculado, nao e caso raro de virada.
+ */
+export function calculateFuelSegments(logs: FuelLog[]): Map<string, FuelSegment> {
+  const byVehicle = new Map<string, FuelLog[]>()
+
+  for (const log of logs) {
+    if (!log.fullTank || log.odometerKm === undefined) continue
+    const list = byVehicle.get(log.vehicleId)
+    if (list) list.push(log)
+    else byVehicle.set(log.vehicleId, [log])
+  }
+
+  const result = new Map<string, FuelSegment>()
+
+  for (const vehicleLogs of byVehicle.values()) {
+    const ordered = [...vehicleLogs].sort((a, b) => a.odometerKm! - b.odometerKm!)
+
+    for (let i = 1; i < ordered.length; i++) {
+      const delta = ordered[i].odometerKm! - ordered[i - 1].odometerKm!
+      if (delta <= 0 || ordered[i].liters <= 0) continue
+      result.set(ordered[i].id, {
+        fuelLogId: ordered[i].id,
+        distanceKm: delta,
+        kmPerLiter: safeDivide(delta, ordered[i].liters),
+      })
+    }
+  }
+
+  return result
+}
+
 /** Media de lucro por viagem (§24). null sem viagem no periodo. */
 export function averageProfitPerTrip(ranked: RankedTrip[]): number | null {
   if (!ranked.length) return null
