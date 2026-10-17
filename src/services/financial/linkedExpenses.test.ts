@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { calculateFinancialSummary } from './financialCalculations'
-import { buildFuelExpense, pricePerLiterCents } from '@/features/fuel/fuelService'
+import {
+  buildFuelExpense,
+  currentOdometerKm,
+  pricePerLiterCents,
+} from '@/features/fuel/fuelService'
 import {
   buildMaintenanceExpense,
   isMaintenanceDue,
+  maintenanceFromLooseExpenses,
 } from '@/features/maintenance/maintenanceService'
 import type { Expense, ExpenseCategory } from '@/types'
 
@@ -149,5 +154,51 @@ describe('alerta de proxima revisao (§19)', () => {
 
   it('sem proxima revisao marcada, nunca vence', () => {
     expect(isMaintenanceDue({}, '2026-08-07', 999_999)).toBe(false)
+  })
+})
+
+describe('despesa de Manutencao lancada em Despesas aparece em Manutencoes', () => {
+  const expense = (over: Partial<Expense>): Expense => ({
+    id: 'e1',
+    dateKey: '2026-10-13',
+    amountCents: 30_000,
+    categoryId: 'manutencao',
+    description: 'Ar condicionado',
+    ...audit,
+    ...over,
+  })
+
+  it('so a avulsa: outra categoria e a ja vinculada ficam de fora', () => {
+    const rows = maintenanceFromLooseExpenses(
+      [
+        expense({}),
+        expense({ id: 'e2', categoryId: 'diesel' }),
+        expense({ id: 'e3', sourceCollection: 'maintenanceRecords', sourceId: 'm1' }),
+      ],
+      'manutencao'
+    )
+    expect(rows).toHaveLength(1)
+    // id vazio = ainda nao e registro; expenseId e o que faz salvar adotar a despesa
+    expect(rows[0]).toMatchObject({ id: '', expenseId: 'e1', amountCents: 30_000 })
+  })
+
+  it('sem categoria Manutencao nada aparece', () => {
+    expect(maintenanceFromLooseExpenses([expense({})], undefined)).toEqual([])
+  })
+})
+
+describe('km atual do veiculo segue o abastecimento', () => {
+  it('pega o maior odometro, ignorando abastecimento sem odometro', () => {
+    expect(
+      currentOdometerKm(570_000, [{ odometerKm: 578_147 }, {}, { odometerKm: 575_000 }])
+    ).toBe(578_147)
+  })
+
+  it('cadastro mais novo que o ultimo abastecimento vence', () => {
+    expect(currentOdometerKm(580_000, [{ odometerKm: 578_147 }])).toBe(580_000)
+  })
+
+  it('sem nenhum numero devolve undefined, nao zero', () => {
+    expect(currentOdometerKm(undefined, [{}])).toBeUndefined()
   })
 })

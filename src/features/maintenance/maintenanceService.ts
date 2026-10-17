@@ -1,7 +1,7 @@
 import { orderBy, where } from 'firebase/firestore'
 import { createRepository } from '@/firebase/repository'
 import { removeWithLinkedExpense, saveWithLinkedExpense } from '@/firebase/linkedExpense'
-import type { MaintenanceRecord, MaintenanceType } from '@/types'
+import type { Expense, MaintenanceRecord, MaintenanceType } from '@/types'
 
 const repo = createRepository<MaintenanceRecord>('maintenanceRecords')
 
@@ -42,6 +42,34 @@ export function buildMaintenanceExpense(
     vendorName: input.workshopName,
     vehicleId: input.vehicleId,
   }
+}
+
+/**
+ * Despesa de Manutencao lancada direto em Despesas, sem registro de manutencao.
+ *
+ * Vira linha da tela de Manutencoes DERIVADA, nao gravada: criar o registro
+ * no momento do lancamento seria uma segunda escrita para manter em sincronia.
+ * `id` vazio marca a linha; salvar pelo formulario cria o registro adotando
+ * esta mesma despesa (`expenseId`), entao o dinheiro nao duplica.
+ */
+export function maintenanceFromLooseExpenses(
+  expenses: Expense[],
+  maintenanceCategoryId: string | undefined
+): MaintenanceRecord[] {
+  return expenses
+    .filter((e) => e.categoryId === maintenanceCategoryId && !e.sourceCollection)
+    .map((e) => ({
+      id: '',
+      vehicleId: e.vehicleId ?? '',
+      dateKey: e.dateKey,
+      type: 'outros',
+      description: e.description ?? 'Manutenção',
+      workshopName: e.vendorName,
+      amountCents: e.amountCents,
+      expenseId: e.id,
+      createdAt: e.createdAt,
+      updatedAt: e.updatedAt,
+    }))
 }
 
 export const maintenanceService = {

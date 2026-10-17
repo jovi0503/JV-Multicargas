@@ -44,6 +44,8 @@ export function useSaveFuelLog() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['fuelLogs', workspaceId] })
       queryClient.invalidateQueries({ queryKey: ['expenses', workspaceId] })
+      // km atual do veiculo deriva do odometro do abastecimento
+      queryClient.invalidateQueries({ queryKey: ['vehicles', workspaceId] })
     },
   })
 }
@@ -57,6 +59,8 @@ export function useDeleteFuelLog() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['fuelLogs', workspaceId] })
       queryClient.invalidateQueries({ queryKey: ['expenses', workspaceId] })
+      // km atual do veiculo deriva do odometro do abastecimento
+      queryClient.invalidateQueries({ queryKey: ['vehicles', workspaceId] })
     },
   })
 }

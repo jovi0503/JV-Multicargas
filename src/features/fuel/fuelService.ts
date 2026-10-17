@@ -1,4 +1,4 @@
-import { orderBy, where } from 'firebase/firestore'
+import { limit, orderBy, where } from 'firebase/firestore'
 import { createRepository } from '@/firebase/repository'
 import { removeWithLinkedExpense, saveWithLinkedExpense } from '@/firebase/linkedExpense'
 import { safeDivide } from '@/services/financial/financialCalculations'
@@ -65,6 +65,32 @@ export const fuelService = {
       currentExpenseId: existing?.expenseId ?? undefined,
     }),
 
+  /** Abastecimentos mais recentes do veiculo — indice vehicleId + dateKey. */
+  listRecentByVehicle: (workspaceId: string, vehicleId: string) =>
+    repo.list(
+      workspaceId,
+      where('vehicleId', '==', vehicleId),
+      orderBy('dateKey', 'desc'),
+      // ponytail: o ultimo odometro estaria fora se os 20 mais recentes vierem
+      // todos sem odometro — improvavel; subir o limite se acontecer.
+      limit(20)
+    ),
+
   remove: (workspaceId: string, id: string) =>
     removeWithLinkedExpense(workspaceId, 'fuelLogs', id),
+}
+
+/**
+ * Km atual do veiculo: o maior entre o digitado no cadastro e o odometro dos
+ * abastecimentos. Maior, e nao "o do ultimo", porque odometro so sobe e dois
+ * abastecimentos no mesmo dia nao tem ordem confiavel.
+ */
+export function currentOdometerKm(
+  storedKm: number | undefined,
+  logs: Pick<FuelLog, 'odometerKm'>[]
+): number | undefined {
+  const all = [storedKm, ...logs.map((log) => log.odometerKm)].filter(
+    (km): km is number => km !== undefined
+  )
+  return all.length ? Math.max(...all) : undefined
 }

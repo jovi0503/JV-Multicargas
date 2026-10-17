@@ -6,14 +6,23 @@ import { ConfirmDialog } from '@/components/ui/Modal'
 import { PeriodSelect, selectClass } from '@/components/ui/PeriodSelect'
 import { EmptyState } from '@/components/ui/states'
 import { firestoreErrorMessage } from '@/firebase/errors'
+import { useExpenses } from '@/features/expenses/useExpenses'
 import { useVehicles } from '@/features/vehicles/useVehicles'
 import { useNewParam } from '@/hooks/useNewParam'
 import { toDateKey } from '@/lib/date'
 import { formatCurrency, formatDateKey, formatKm } from '@/lib/format'
 import { resolvePeriod } from '@/lib/period'
 import { MaintenanceFormModal } from './MaintenanceFormModal'
-import { isMaintenanceDue, MAINTENANCE_TYPE_LABEL } from './maintenanceService'
-import { useDeleteMaintenance, useMaintenanceRecords } from './useMaintenance'
+import {
+  isMaintenanceDue,
+  MAINTENANCE_TYPE_LABEL,
+  maintenanceFromLooseExpenses,
+} from './maintenanceService'
+import {
+  useDeleteMaintenance,
+  useMaintenanceCategoryId,
+  useMaintenanceRecords,
+} from './useMaintenance'
 import type { MaintenanceRecord } from '@/types'
 
 const iconButton =
@@ -25,6 +34,8 @@ export function MaintenancePage() {
 
   const period = useMemo(() => resolvePeriod(periodId), [periodId])
   const { data, isLoading, isError, refetch } = useMaintenanceRecords(period)
+  const { data: expenses } = useExpenses(period)
+  const maintenanceCategoryId = useMaintenanceCategoryId()
   const { data: vehicles } = useVehicles()
   const remove = useDeleteMaintenance()
 
@@ -46,8 +57,11 @@ export function MaintenancePage() {
   const today = toDateKey(new Date())
 
   const rows = useMemo(
-    () => (data ?? []).filter((m) => !vehicleFilter || m.vehicleId === vehicleFilter),
-    [data, vehicleFilter]
+    () =>
+      [...(data ?? []), ...maintenanceFromLooseExpenses(expenses ?? [], maintenanceCategoryId)]
+        .filter((m) => !vehicleFilter || m.vehicleId === vehicleFilter)
+        .sort((a, b) => b.dateKey.localeCompare(a.dateKey)),
+    [data, expenses, maintenanceCategoryId, vehicleFilter]
   )
 
   const columns: Column<MaintenanceRecord>[] = [
@@ -82,6 +96,11 @@ export function MaintenancePage() {
         <div>
           <p className="text-ink">{m.description}</p>
           {m.workshopName && <p className="text-xs text-muted">{m.workshopName}</p>}
+          {!m.id && (
+            <p className="text-xs text-muted">
+              Lançada em Despesas · edite para incluir odômetro e próxima revisão
+            </p>
+          )}
         </div>
       ),
     },
@@ -163,7 +182,7 @@ export function MaintenancePage() {
       <DataTable
         rows={rows}
         columns={columns}
-        getRowId={(m) => m.id}
+        getRowId={(m) => m.id || `despesa-${m.expenseId}`}
         loading={isLoading}
         error={isError}
         onRetry={() => refetch()}
@@ -218,17 +237,20 @@ export function MaintenancePage() {
             >
               <Pencil className="size-4" />
             </button>
-            <button
-              type="button"
-              aria-label="Excluir manutenção"
-              onClick={() => {
-                setDeleteError(null)
-                setDeleting(record)
-              }}
-              className={`${iconButton} hover:text-danger`}
-            >
-              <Trash2 className="size-4" />
-            </button>
+            {/* Linha derivada de despesa: exclui-se em Despesas, onde ela mora. */}
+            {record.id && (
+              <button
+                type="button"
+                aria-label="Excluir manutenção"
+                onClick={() => {
+                  setDeleteError(null)
+                  setDeleting(record)
+                }}
+                className={`${iconButton} hover:text-danger`}
+              >
+                <Trash2 className="size-4" />
+              </button>
+            )}
           </>
         )}
       />

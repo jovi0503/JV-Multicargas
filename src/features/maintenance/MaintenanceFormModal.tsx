@@ -108,7 +108,7 @@ export function MaintenanceFormModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={record ? 'Editar manutenção' : 'Nova manutenção'}
+      title={record?.id ? 'Editar manutenção' : record ? 'Completar manutenção' : 'Nova manutenção'}
       description="Com valor preenchido, vira despesa de Manutenção automaticamente."
       size="lg"
       footer={
