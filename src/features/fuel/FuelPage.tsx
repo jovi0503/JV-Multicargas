@@ -101,7 +101,6 @@ export function FuelPage() {
       key: 'consumption',
       header: 'Consumo',
       align: 'right',
-      hideBelow: 1100,
       sortValue: (f) => segments.get(f.id)?.kmPerLiter,
       render: (f) => formatKmPerLiter(segments.get(f.id)?.kmPerLiter),
     },

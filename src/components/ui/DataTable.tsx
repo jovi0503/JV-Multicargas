@@ -170,7 +170,7 @@ export function DataTable<T>({
       ) : (
         <>
           <div className="@container overflow-x-auto border-t border-line">
-            <table className="w-full min-w-[720px] border-collapse">
+            <table className="w-full border-collapse">
               <thead className="bg-background/60">
                 <tr>
                   {columns.map((column) => {

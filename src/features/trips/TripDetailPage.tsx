@@ -301,7 +301,7 @@ export function TripDetailPage() {
               </p>
             </div>
 
-            <p className="min-w-0 flex-1 text-xs text-muted">
+            <p className="min-w-0 basis-full text-xs text-muted">
               {formatKm(trip.distanceKm)} · consumo medido{' '}
               {formatKmPerLiter(fuelCheck.measuredKmPerLiter)} · diesel a{' '}
               {formatCurrency(fuelDefaults.lastDieselPriceCents)}/L
@@ -390,7 +390,7 @@ export function TripDetailPage() {
             </p>
           </div>
 
-          <p className="min-w-0 flex-1 text-xs text-muted">
+          <p className="min-w-0 basis-full text-xs text-muted">
             {fuelEstimate && (
               <>
                 Diesel: {formatKm(trip.distanceKm)} ·{' '}
