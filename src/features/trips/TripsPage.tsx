@@ -44,6 +44,7 @@ import {
   formatKm,
   formatKmPerLiter,
   formatPercent,
+  formatTons,
 } from '@/lib/format'
 import { resolvePeriod } from '@/lib/period'
 import {
@@ -346,7 +347,15 @@ export function TripsPage() {
       align: 'right',
       hideBelow: 900,
       sortValue: (t) => t.distanceKm,
-      render: (t) => formatKm(t.distanceKm),
+      render: (t) => <span className="whitespace-nowrap">{formatKm(t.distanceKm)}</span>,
+    },
+    {
+      key: 'tons',
+      header: 'Ton.',
+      align: 'right',
+      hideBelow: 1100,
+      sortValue: (t) => t.weightTons,
+      render: (t) => <span className="whitespace-nowrap">{formatTons(t.weightTons)}</span>,
     },
     {
       key: 'revenue',

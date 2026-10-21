@@ -26,6 +26,8 @@ const twoDecimals = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 2,
 })
 
+const tons2 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
+
 function usable(value: number | null | undefined): value is number {
   return value !== null && value !== undefined && Number.isFinite(value)
 }
@@ -64,6 +66,12 @@ export function formatKm(km: number | null | undefined): string {
 export function formatHours(hours: number | null | undefined): string {
   if (!usable(hours)) return EMPTY
   return `${decimal.format(hours)} h`
+}
+
+/** Carga: "32,5 t". Ate duas casas, sem zeros a mais ("32 t", nao "32,00 t"). */
+export function formatTons(tons: number | null | undefined): string {
+  if (!usable(tons)) return EMPTY
+  return `${tons2.format(tons)} t`
 }
 
 /** Consumo: "3,06 km/L". Virgula decimal como no resto do sistema. */

@@ -36,6 +36,7 @@ const schema = z
     driverId: z.string().optional(),
     distanceKm: optionalNumberText('Quilometragem inválida.', { min: 0 }),
     workedHours: optionalNumberText('Horas inválidas.', { min: 0, max: 24 * 60 }),
+    weightTons: optionalNumberText('Toneladas inválidas.', { min: 0 }),
     maintenanceReservePerKmCents: z.number().int().min(0).optional(),
     status: z.enum(['planned', 'in_progress', 'completed', 'canceled']),
     notes: optionalText,
@@ -95,6 +96,7 @@ export function TripFormModal({
       driverId: trip?.driverId ?? '',
       distanceKm: trip?.distanceKm ? String(trip.distanceKm) : '',
       workedHours: trip?.workedHours ? String(trip.workedHours) : '',
+      weightTons: trip?.weightTons ? String(trip.weightTons) : '',
       maintenanceReservePerKmCents: trip?.maintenanceReservePerKmCents,
       status: trip?.status ?? 'in_progress',
       notes: trip?.notes ?? '',
@@ -121,6 +123,7 @@ export function TripFormModal({
           driverId: values.driverId || undefined,
           distanceKm: toNumber(values.distanceKm),
           workedHours: toNumber(values.workedHours),
+          weightTons: toNumber(values.weightTons),
           maintenanceReservePerKmCents: values.maintenanceReservePerKmCents || undefined,
           status: values.status,
           notes: values.notes,
@@ -256,6 +259,17 @@ export function TripFormModal({
               inputMode="numeric"
               className={inputClass}
               placeholder="9"
+            />
+          </Field>
+
+          <Field label="Toneladas" error={errors.weightTons?.message}>
+            <input
+              {...register('weightTons')}
+              type="number"
+              step="any"
+              inputMode="decimal"
+              className={inputClass}
+              placeholder="32,5"
             />
           </Field>
 

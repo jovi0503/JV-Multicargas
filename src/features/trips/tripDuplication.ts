@@ -47,6 +47,7 @@ export function duplicateTrip(trip: Trip, code: string, startDateKey: string): T
     driverId: trip.driverId,
     distanceKm: trip.distanceKm,
     workedHours: trip.workedHours,
+    weightTons: trip.weightTons,
     status: trip.status,
     notes: trip.notes,
   }

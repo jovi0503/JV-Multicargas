@@ -86,6 +86,8 @@ export type Trip = {
   driverId?: Id
   distanceKm?: number
   workedHours?: number
+  /** Peso da carga em toneladas. Informativo: nenhuma conta financeira usa. */
+  weightTons?: number
   /**
    * Quanto o dono separa por km rodado para manutencao futura, em centavos.
    *

@@ -19,6 +19,7 @@ const trip = (over: Partial<Trip> = {}): Trip => ({
   driverId: 'd1',
   distanceKm: 140,
   workedHours: 9,
+  weightTons: 32.5,
   status: 'completed',
   ...audit,
   ...over,
@@ -54,7 +55,7 @@ describe('duplicateTrip', () => {
     expect(copy.code).toBe('V-0013')
   })
 
-  it('copia rota, veículo, motorista, km e horas', () => {
+  it('copia rota, veículo, motorista, km, horas e toneladas', () => {
     const copy = duplicateTrip(trip(), 'V-0013', HOJE)
     expect(copy).toMatchObject({
       name: 'SERRINHA',
@@ -62,6 +63,7 @@ describe('duplicateTrip', () => {
       driverId: 'd1',
       distanceKm: 140,
       workedHours: 9,
+      weightTons: 32.5,
       status: 'completed',
     })
   })

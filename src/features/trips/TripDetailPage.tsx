@@ -22,6 +22,7 @@ import {
   formatKmPerLiter,
   formatLiters,
   formatPercent,
+  formatTons,
 } from '@/lib/format'
 import { useDieselCategoryId } from '@/features/fuel/useFuelLogs'
 import { useFreightDefaults } from '@/features/freight/useFreightDefaults'
@@ -436,6 +437,7 @@ export function TripDetailPage() {
                 label="Cliente"
                 value={clients?.find((c) => c.id === trip.clientId)?.name ?? 'Não informado'}
               />
+              <Row label="Toneladas" value={formatTons(trip.weightTons)} />
               <Row label="Horas trabalhadas" value={formatHours(trip.workedHours)} />
               <Row label="Lucro por hora" value={formatCurrency(result.profitPerHourCents)} />
               {trip.routeLabel && <Row label="Rótulo da rota" value={trip.routeLabel} />}
