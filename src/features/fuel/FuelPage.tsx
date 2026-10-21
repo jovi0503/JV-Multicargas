@@ -56,10 +56,11 @@ export function FuelPage() {
   // periodo carregado fica sem par anterior, e mostra "—".
   const segments = useMemo(() => calculateFuelSegments(data ?? []), [data])
 
+  // Soma `rows`, nao `data`: com um veiculo filtrado os cards precisam
+  // acompanhar a tabela, senao mostram a frota inteira sob o titulo do veiculo.
   const totals = useMemo(() => {
-    const list = data ?? []
-    const totalLiters = list.reduce((acc, f) => acc + f.liters, 0)
-    const totalCents = list.reduce((acc, f) => acc + f.totalAmountCents, 0)
+    const totalLiters = rows.reduce((acc, f) => acc + f.liters, 0)
+    const totalCents = rows.reduce((acc, f) => acc + f.totalAmountCents, 0)
     return {
       liters: totalLiters,
       cents: totalCents,
@@ -67,7 +68,7 @@ export function FuelPage() {
       // abastecimento de 20 L nao pode pesar igual a um de 400 L.
       averagePrice: pricePerLiterCents({ liters: totalLiters, totalAmountCents: totalCents }),
     }
-  }, [data])
+  }, [rows])
 
   const columns: Column<FuelLog>[] = [
     {
