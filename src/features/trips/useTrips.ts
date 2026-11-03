@@ -9,6 +9,8 @@ import {
   isCopyableExpense,
 } from './tripDuplication'
 import { tripService, type TripInput } from './tripService'
+import { settleRevenuesOnCompletion } from './tripSettlement'
+import { toDateKey } from '@/lib/date'
 import type { Trip } from '@/types'
 
 type Period = { startDateKey: string; endDateKey: string }
@@ -54,6 +56,7 @@ export function useSaveTrip() {
   return useMutation({
     mutationFn: async ({ id, data }: { id?: string; data: TripInput }) => {
       if (id) {
+        await settleRevenuesOnCompletion(workspaceId!, id, data.status, toDateKey(new Date()))
         await tripService.update(workspaceId!, id, data)
         return id
       }
@@ -61,6 +64,9 @@ export function useSaveTrip() {
     },
     onSuccess: (_id, variables) => {
       queryClient.invalidateQueries({ queryKey: ['trips', workspaceId] })
+      // Concluir a viagem pode ter recebido o frete: sem isto a receita
+      // continuaria "pendente" na tela ate o cache de 5 min expirar.
+      queryClient.invalidateQueries({ queryKey: ['revenues', workspaceId] })
       if (variables.id) {
         queryClient.invalidateQueries({ queryKey: ['trip', workspaceId, variables.id] })
       }

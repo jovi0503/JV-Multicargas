@@ -228,7 +228,12 @@ export function TripFormModal({
             </select>
           </Field>
 
-          <Field label="Situação" required error={errors.status?.message}>
+          <Field
+            label="Situação"
+            required
+            error={errors.status?.message}
+            hint="Ao concluir, as receitas pendentes da viagem passam para recebidas."
+          >
             <select {...register('status')} className={inputClass}>
               {(Object.keys(TRIP_STATUS) as TripStatus[]).map((value) => (
                 <option key={value} value={value}>

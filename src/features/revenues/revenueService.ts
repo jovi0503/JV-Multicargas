@@ -1,5 +1,6 @@
-import { orderBy, where } from 'firebase/firestore'
-import { createRepository } from '@/firebase/repository'
+import { doc, orderBy, serverTimestamp, where, writeBatch } from 'firebase/firestore'
+import { db } from '@/firebase/config'
+import { createRepository, FirestoreUnavailableError } from '@/firebase/repository'
 import type { Revenue } from '@/types'
 
 const repo = createRepository<Revenue>('revenues')
@@ -33,4 +34,21 @@ export const revenueService = {
   update: (workspaceId: string, id: string, data: Partial<RevenueInput>) =>
     repo.update(workspaceId, id, data),
   remove: (workspaceId: string, id: string) => repo.remove(workspaceId, id),
+
+  /**
+   * Marca varias receitas como recebidas numa escrita so: ou todas viram, ou
+   * nenhuma — nao sobra frete metade recebido de uma mesma viagem.
+   */
+  markReceived: async (workspaceId: string, ids: string[], receivedAtKey: string) => {
+    if (!db) throw new FirestoreUnavailableError()
+    const batch = writeBatch(db)
+    for (const id of ids) {
+      batch.update(doc(db, 'workspaces', workspaceId, 'revenues', id), {
+        status: 'received',
+        receivedAtKey,
+        updatedAt: serverTimestamp(),
+      })
+    }
+    await batch.commit()
+  },
 }
