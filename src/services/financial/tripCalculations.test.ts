@@ -69,4 +69,8 @@ describe('isProvisional — resultado que ainda vai mudar', () => {
   it('cancelada não é parcial — ela é excluída dos cálculos', () => {
     expect(isProvisional({ status: 'canceled' })).toBe(false)
   })
+
+  it('folga não é parcial — não há resultado a fechar', () => {
+    expect(isProvisional({ status: 'day_off' })).toBe(false)
+  })
 })

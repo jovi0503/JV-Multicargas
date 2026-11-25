@@ -70,7 +70,12 @@ export type Client = {
   notes?: string
 } & Audit
 
-export type TripStatus = 'planned' | 'in_progress' | 'completed' | 'canceled'
+/**
+ * `day_off` (Folga) e o dia sem viagem: o motorista e o caminhao parados. Nao e
+ * trabalho — fora de viagens realizadas, dias trabalhados e rankings — mas o que
+ * se gasta nele (diaria, por exemplo) continua sendo despesa do periodo.
+ */
+export type TripStatus = 'planned' | 'in_progress' | 'completed' | 'day_off' | 'canceled'
 
 export type Trip = {
   id: Id

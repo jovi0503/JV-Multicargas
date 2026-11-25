@@ -233,6 +233,22 @@ describe('filtros do periodo', () => {
     expect(summary.totalKm).toBe(500)
   })
 
+  it('folga nao conta como viagem nem como dia trabalhado, mas o gasto dela fica', () => {
+    const summary = calculateFinancialSummary({
+      ...empty,
+      trips: [
+        trip({ distanceKm: 500, startDateKey: '2026-07-10' }),
+        trip({ status: 'day_off', startDateKey: '2026-07-11' }),
+      ],
+      // A diaria da folga e dinheiro que saiu: continua nos gastos do periodo.
+      expenses: [expense({ amountCents: 30_000, dateKey: '2026-07-11' })],
+    })
+    expect(summary.tripCount).toBe(1)
+    expect(summary.workedDays).toBe(1)
+    expect(summary.totalKm).toBe(500)
+    expect(summary.totalExpensesCents).toBe(30_000)
+  })
+
   it('filtra por veiculo', () => {
     const summary = calculateFinancialSummary({
       ...empty,

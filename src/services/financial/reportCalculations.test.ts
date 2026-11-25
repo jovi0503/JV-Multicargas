@@ -82,6 +82,17 @@ describe('ranking de viagens (§24)', () => {
   it('media sem viagem nenhuma e null, nao zero', () => {
     expect(averageProfitPerTrip([])).toBeNull()
   })
+
+  it('folga fica fora do ranking: nao vira viagem de prejuizo nem derruba a media', () => {
+    const folga = trip({ status: 'day_off', routeLabel: 'Folga' })
+    const withDayOff = rankTripsByProfit(
+      [ruim, boa, folga],
+      [revenue(boa.id, 500_000), revenue(ruim.id, 100_000)],
+      [expense(boa.id, 200_000), expense(ruim.id, 150_000), expense(folga.id, 30_000)]
+    )
+    expect(withDayOff.map((r) => r.trip.id)).toEqual([boa.id, ruim.id])
+    expect(averageProfitPerTrip(withDayOff)).toBe(125_000)
+  })
 })
 
 describe('rentabilidade por destino (§24)', () => {

@@ -6,19 +6,19 @@
  * `calculateTripProfitability`, para o relatorio nunca discordar da tela de
  * viagem sobre o mesmo numero.
  */
-import { safeDivide } from './financialCalculations'
+import { isRealTrip, safeDivide } from './financialCalculations'
 import { calculateTripsProfitability, type TripProfitability } from './tripCalculations'
 import type { Expense, FuelLog, Revenue, Trip, Vehicle } from '@/types'
 
 export type RankedTrip = { trip: Trip; result: TripProfitability }
 
-/** Viagens do maior para o menor lucro (§24). Canceladas ficam de fora. */
+/** Viagens do maior para o menor lucro (§24). Canceladas e folgas ficam de fora. */
 export function rankTripsByProfit(
   trips: Trip[],
   revenues: Revenue[],
   expenses: Expense[]
 ): RankedTrip[] {
-  const valid = trips.filter((trip) => trip.status !== 'canceled')
+  const valid = trips.filter(isRealTrip)
   const profitability = calculateTripsProfitability(valid, revenues, expenses)
 
   return valid

@@ -80,6 +80,18 @@ function kindOf(
 }
 
 /**
+ * A viagem conta como viagem de verdade?
+ *
+ * Cancelada nao aconteceu. Folga aconteceu, mas nao e trabalho: se entrasse,
+ * inflaria a contagem de viagens e de dias trabalhados (§29) e viraria uma
+ * "viagem" de prejuizo derrubando a media e os rankings. O gasto da folga nao
+ * some — despesa nao depende do status da viagem e segue no periodo.
+ */
+export function isRealTrip(trip: Pick<Trip, 'status'>): boolean {
+  return trip.status !== 'canceled' && trip.status !== 'day_off'
+}
+
+/**
  * Viagem e atribuida ao periodo pela data de INICIO. Uma viagem que comeca
  * em 30/07 e termina em 02/08 conta inteira em julho — km, horas e receita
  * juntos. Ratear por dia partiria a rentabilidade da viagem em dois meses.
@@ -105,7 +117,7 @@ function selectData({ period, revenues, expenses, trips }: FinancialInput) {
     ),
     trips: trips.filter(
       (t) =>
-        t.status !== 'canceled' &&
+        isRealTrip(t) &&
         isWithinPeriod(t.startDateKey, from, to) &&
         matchesVehicle(t.vehicleId) &&
         matchesDriver(t.driverId)

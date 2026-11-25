@@ -77,7 +77,7 @@ describe('settleRevenuesOnCompletion', () => {
   })
 
   it('outro status novo nao recebe nada, nem le a viagem', async () => {
-    for (const next of ['planned', 'in_progress', 'canceled'] as const) {
+    for (const next of ['planned', 'in_progress', 'day_off', 'canceled'] as const) {
       expect(await settleRevenuesOnCompletion('ws', 't1', next, HOJE)).toBe(0)
     }
     expect(tripGet).not.toHaveBeenCalled()

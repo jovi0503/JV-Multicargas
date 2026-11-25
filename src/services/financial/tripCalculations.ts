@@ -34,7 +34,9 @@ const sum = (values: number[]) => values.reduce((acc, n) => acc + n, 0)
  * sobre chute. O que da para fazer e dizer que e parcial.
  */
 export function isProvisional(trip: Pick<Trip, 'status'>): boolean {
-  return trip.status !== 'completed' && trip.status !== 'canceled'
+  // So planejada e em andamento ainda tem custo a chegar. Concluida fechou,
+  // cancelada saiu dos calculos e folga nao tem resultado para fechar.
+  return trip.status === 'planned' || trip.status === 'in_progress'
 }
 
 /**

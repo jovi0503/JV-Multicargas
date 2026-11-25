@@ -38,7 +38,7 @@ const schema = z
     workedHours: optionalNumberText('Horas inválidas.', { min: 0, max: 24 * 60 }),
     weightTons: optionalNumberText('Toneladas inválidas.', { min: 0 }),
     maintenanceReservePerKmCents: z.number().int().min(0).optional(),
-    status: z.enum(['planned', 'in_progress', 'completed', 'canceled']),
+    status: z.enum(['planned', 'in_progress', 'completed', 'day_off', 'canceled']),
     notes: optionalText,
   })
   .refine((values) => !values.endDateKey || values.endDateKey >= values.startDateKey, {
