@@ -11,7 +11,8 @@ import { formatCurrency, formatDateKey, formatKm } from '@/lib/format'
 import { resolvePeriod } from '@/lib/period'
 import { formatDocument } from '@/lib/validation'
 import { useWorkspace } from '@/features/workspace/useWorkspace'
-import { buildStatementHtml, printStatement } from './driverStatement'
+import { buildStatementHtml, countLabel, printStatement } from './driverStatement'
+import { isRealTrip } from '@/services/financial/financialCalculations'
 import type { Driver } from '@/types'
 
 /**
@@ -61,6 +62,8 @@ export function DriverTripsModal({
       .map((trip) => ({
         trip,
         costCents: costByTrip.get(trip.id) ?? 0,
+        // Cancelada ja saiu acima, entao o que nao e viagem aqui e folga.
+        dayOff: !isRealTrip(trip),
       }))
       .sort((a, b) => b.trip.startDateKey.localeCompare(a.trip.startDateKey))
 
@@ -104,11 +107,12 @@ export function DriverTripsModal({
       periodLabel: period.label,
       startDateKey: period.startDateKey,
       endDateKey: period.endDateKey,
-      lines: data.rows.map(({ trip, costCents }) => ({
+      lines: data.rows.map(({ trip, costCents, dayOff }) => ({
         label: trip.name || trip.destination || trip.routeLabel || trip.code,
         dateKey: trip.startDateKey,
         distanceKm: trip.distanceKm,
         costCents,
+        dayOff,
       })),
       totalCents: data.totalCents,
       looseCents: data.looseCents,
@@ -148,8 +152,7 @@ export function DriverTripsModal({
 
         {data && !loading && !failed && (
           <p className="text-sm text-muted">
-            <span className="font-semibold text-ink">{data.rows.length}</span>{' '}
-            {data.rows.length === 1 ? 'viagem' : 'viagens'} ·{' '}
+            <span className="font-semibold text-ink">{countLabel(data.rows)}</span> ·{' '}
             <span className="font-semibold text-ink">{formatKm(data.distanceKm)}</span> ·{' '}
             <span className="font-semibold text-danger">
               {formatCurrency(data.totalCents)}

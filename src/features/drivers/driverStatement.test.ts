@@ -58,6 +58,16 @@ describe('buildStatementHtml', () => {
     expect(html).not.toContain('1 viagens')
   })
 
+  it('folga aparece na lista mas não conta como viagem', () => {
+    const html = buildStatementHtml({
+      ...base,
+      lines: [...base.lines, { label: 'Folga', dateKey: '2026-08-24', costCents: 0, dayOff: true }],
+    })
+    expect(html).toContain('2 viagens · 1 folga')
+    expect(html).not.toContain('3 viagens')
+    expect(html).toContain('24/08/2026')
+  })
+
   it('viagem sem custo sai como traço, não R$ 0,00', () => {
     // R$ 0,00 pareceria conta feita; o traço diz que não houve lançamento.
     const html = buildStatementHtml({

@@ -17,6 +17,8 @@ export type StatementLine = {
   dateKey: string
   distanceKm?: number
   costCents: number
+  /** Folga aparece na lista, mas nao entra na contagem de viagens. */
+  dayOff?: boolean
 }
 
 export type StatementInput = {
@@ -44,6 +46,14 @@ export function escapeHtml(value: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+}
+
+/** "21 viagens · 9 folgas" — o mesmo texto na tela e no PDF. */
+export function countLabel(lines: Pick<StatementLine, 'dayOff'>[]): string {
+  const dayOffs = lines.filter((line) => line.dayOff).length
+  const trips = lines.length - dayOffs
+  const label = `${trips} ${trips === 1 ? 'viagem' : 'viagens'}`
+  return dayOffs ? `${label} · ${dayOffs} ${dayOffs === 1 ? 'folga' : 'folgas'}` : label
 }
 
 export function buildStatementHtml(input: StatementInput): string {
@@ -161,7 +171,7 @@ export function buildStatementHtml(input: StatementInput): string {
 
   <div class="total">
     <div class="summary">
-      ${input.lines.length} ${input.lines.length === 1 ? 'viagem' : 'viagens'}
+      ${countLabel(input.lines)}
       · ${formatKm(input.distanceKm)}
     </div>
     <div class="value">${formatCurrency(input.totalCents)}</div>
