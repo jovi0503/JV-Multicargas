@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="glowA" cx="4%" cy="100%" r="70%">
+      <stop offset="0" stop-color="#F97316" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#F97316" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="98%" cy="0%" r="55%">
+      <stop offset="0" stop-color="#2563EB" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#2563EB" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="frame"><rect width="1280" height="300" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="300" fill="#03152B"/>
+    <rect width="1280" height="300" fill="url(#glowA)"/>
+    <rect width="1280" height="300" fill="url(#glowB)"/>
+
+    <text x="640" y="52" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="2.5" fill="#FB923C">DO LANÇAMENTO AO LUCRO REAL</text>
+
+    <!-- setas -->
+    <g fill="none" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M326 169h28M346 161l8 8-8 8"/>
+      <path d="M626 169h28M646 161l8 8-8 8"/>
+      <path d="M926 169h28M946 161l8 8-8 8"/>
+    </g>
+
+    <!-- 1 -->
+    <g transform="translate(60 84)">
+      <rect width="260" height="170" rx="16" fill="#0A2546" stroke="#1E3A5F"/>
+      <circle cx="36" cy="38" r="16" fill="#F97316"/>
+      <text x="36" y="44" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">1</text>
+      <g transform="translate(212 26)" fill="none" stroke="#FB923C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </g>
+      <text x="24" y="96" font-size="21" font-weight="800" fill="#FFFFFF">Registrar</text>
+      <text x="24" y="124" font-size="14" fill="#9FB3CC">Viagem, receita, despesa,</text>
+      <text x="24" y="144" font-size="14" fill="#9FB3CC">abastecimento e manutenção</text>
+    </g>
+
+    <!-- 2 -->
+    <g transform="translate(360 84)">
+      <rect width="260" height="170" rx="16" fill="#0A2546" stroke="#1E3A5F"/>
+      <circle cx="36" cy="38" r="16" fill="#F97316"/>
+      <text x="36" y="44" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">2</text>
+      <g transform="translate(212 26)" fill="none" stroke="#FB923C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+      </g>
+      <text x="24" y="96" font-size="21" font-weight="800" fill="#FFFFFF">Persistir</text>
+      <text x="24" y="124" font-size="14" fill="#9FB3CC">Firestore por workspace,</text>
+      <text x="24" y="144" font-size="14" fill="#9FB3CC">isolado por Security Rules</text>
+    </g>
+
+    <!-- 3 -->
+    <g transform="translate(660 84)">
+      <rect width="260" height="170" rx="16" fill="#0A2546" stroke="#1E3A5F"/>
+      <circle cx="36" cy="38" r="16" fill="#F97316"/>
+      <text x="36" y="44" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">3</text>
+      <g transform="translate(212 26)" fill="none" stroke="#FB923C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>
+      </g>
+      <text x="24" y="96" font-size="21" font-weight="800" fill="#FFFFFF">Calcular</text>
+      <text x="24" y="124" font-size="14" fill="#9FB3CC">Fórmulas num lugar só,</text>
+      <text x="24" y="144" font-size="14" fill="#9FB3CC">em centavos inteiros</text>
+    </g>
+
+    <!-- 4 -->
+    <g transform="translate(960 84)">
+      <rect width="260" height="170" rx="16" fill="#072B53" stroke="#F97316" stroke-opacity="0.6"/>
+      <circle cx="36" cy="38" r="16" fill="#F97316"/>
+      <text x="36" y="44" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">4</text>
+      <g transform="translate(212 26)" fill="none" stroke="#4ADE80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>
+      </g>
+      <text x="24" y="96" font-size="21" font-weight="800" fill="#FFFFFF">Decidir</text>
+      <text x="24" y="124" font-size="14" fill="#9FB3CC">Lucro/km, margem e frete</text>
+      <text x="24" y="144" font-size="14" fill="#9FB3CC">mínimo no painel</text>
+    </g>
+  </g>
+</svg>
