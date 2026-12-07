@@ -133,7 +133,7 @@ export function DashboardPage() {
         </Card>
       ) : (
         <div className="space-y-5">
-          {/* §8 — cinco cards principais, lucro em destaque */}
+          {/* cinco cards principais, lucro em destaque */}
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
             <div className="xl:col-span-2">
               <StatCard
@@ -193,7 +193,7 @@ export function DashboardPage() {
             />
           </section>
 
-          {/* §9 */}
+          {/* Custos e evolucao */}
           <section className="grid grid-cols-1 gap-4 lg:grid-cols-5">
             <div className="lg:col-span-2">
               <CostDistributionChart slices={data.costDistribution} />
@@ -209,7 +209,7 @@ export function DashboardPage() {
             </div>
           </section>
 
-          {/* §10 */}
+          {/* Rentabilidade e operacao */}
           <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <Card>
               <CardHeader title="Rentabilidade" subtitle="Quanto rende cada unidade" />
@@ -291,7 +291,7 @@ export function DashboardPage() {
             </Card>
           </section>
 
-          {/* §11 */}
+          {/* Atividades recentes */}
           <RecentTripsTable rows={data.recentTrips} />
         </div>
       )}

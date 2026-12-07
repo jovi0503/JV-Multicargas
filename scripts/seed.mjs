@@ -1,5 +1,5 @@
 /**
- * Popula o workspace com dados de desenvolvimento — §75.
+ * Popula o workspace com dados de desenvolvimento.
  *
  *   node --env-file=.env scripts/seed.mjs
  *   node --env-file=.env scripts/seed.mjs --reset   # apaga o que semeou antes
@@ -177,7 +177,7 @@ async function main() {
       const freight = Math.round(distance * between(5.4, 7.1))
 
       // A viagem e criada primeiro para que receita e despesa ja nascam
-      // vinculadas — e o que faz a rentabilidade por viagem existir (§30).
+      // vinculadas — e o que faz a rentabilidade por viagem existir.
       const tripRef = ref('trips')
       const days = distance > 1200 ? 2 : 1
       const endDay = Math.min(lastDay, day + days - 1)
@@ -225,7 +225,7 @@ async function main() {
       }
 
       /*
-       * Diesel entra como ABASTECIMENTO, nao como despesa solta (§18). O
+       * Diesel entra como ABASTECIMENTO, nao como despesa solta. O
        * abastecimento guarda litros e odometro; o dinheiro mora na despesa
        * vinculada. Semear os dois separados contaria o mesmo gasto duas vezes.
        */
@@ -267,7 +267,7 @@ async function main() {
       if (rand() < 0.15) spend('multas', between(130, 880), 'Multa de trânsito')
     }
 
-    // Custos fixos do mes (§26)
+    // Custos fixos do mes
     const fixedKey = key(new Date(first.getFullYear(), first.getMonth(), Math.min(10, lastDay)))
     for (const [index, vehicleId] of vehicleIds.entries()) {
       lancamentos.set(ref('expenses'), {
@@ -291,7 +291,7 @@ async function main() {
   }
 
   // Manutencoes: uma vencida por km e uma futura por data, para o card de
-  // alerta do painel exercitar os dois criterios do §19.
+  // alerta do painel exercitar os dois criterios (data e km).
   const manutencoes = [
     {
       monthsBack: 1,

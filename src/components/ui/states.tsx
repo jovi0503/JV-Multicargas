@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { CircleAlert, Inbox, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
-/** §69 — estado vazio sempre sugere a proxima acao. */
+/** estado vazio sempre sugere a proxima acao. */
 export function EmptyState({
   icon: Icon = Inbox,
   title,
@@ -32,7 +32,7 @@ export function EmptyState({
   )
 }
 
-/** §71 — nunca vazar mensagem tecnica do Firebase. */
+/** nunca vazar mensagem tecnica do Firebase. */
 export function ErrorState({
   title = 'Não foi possível carregar os dados.',
   description = 'Tente novamente em alguns instantes.',
@@ -62,7 +62,7 @@ export function ErrorState({
   )
 }
 
-/** §70 — skeleton, sem travar a tela inteira. */
+/** skeleton, sem travar a tela inteira. */
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('animate-pulse rounded-md bg-line/60', className)} />
 }

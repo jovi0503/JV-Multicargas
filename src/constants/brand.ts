@@ -4,7 +4,7 @@
  * Aparece so antes do login, quando ainda nao se sabe de qual empresa e a
  * sessao. Depois de autenticado quem manda e o nome do workspace
  * (`useWorkspace().name`): cada cliente tem a sua transportadora, e um nome
- * fixo ali faria a tela de um exibir a marca do outro (§104).
+ * fixo ali faria a tela de um exibir a marca do outro.
  */
 export const BRAND = {
   name: 'BS & Sertão',

@@ -74,7 +74,7 @@ export function CategoryFormModal({
           icon: category?.icon,
           active: values.active,
           // Categoria criada pelo usuario nunca vira de sistema — e o que
-          // permite excluí-la depois (§17).
+          // permite excluí-la depois.
           isSystem: category?.isSystem ?? false,
         },
       })

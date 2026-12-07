@@ -1,12 +1,12 @@
 /**
- * Tipos de dominio — §37 a §45.
+ * Tipos de dominio.
  *
  * Duas decisoes que valem para todo o sistema:
  *
- * 1. Dinheiro em centavos inteiros (§46). Todo campo monetario termina em
+ * 1. Dinheiro em centavos inteiros. Todo campo monetario termina em
  *    `Cents`. Reais so existem na borda do formulario e na formatacao.
  *
- * 2. A data de negocio e `dateKey` ("2026-08-07"), nao Timestamp. §92 manda
+ * 2. A data de negocio e `dateKey` ("2026-08-07"), nao Timestamp. O Firestore sugere
  *    guardar Timestamp, mas "data da despesa" e data de calendario, nao
  *    instante: um Timestamp de meia-noite local lido em UTC cai no dia
  *    anterior e o filtro "este mes" perde o dia 1. O Timestamp continua no
@@ -15,7 +15,7 @@
 
 export type Id = string
 
-/** §90 — auditoria */
+/** auditoria */
 export type Audit = {
   createdAt: Date
   updatedAt: Date
@@ -98,7 +98,7 @@ export type Trip = {
    *
    * Guarda a TAXA, nao o total: o total e taxa x distanceKm, e gravar os dois
    * criaria duas versoes do mesmo numero para divergir quando o km fosse
-   * corrigido (§88).
+   * corrigido.
    *
    * Assim como o diesel estimado, isto NAO e dinheiro lancado — ver
    * `maintenanceReserveCents` em services/financial/tripCalculations.
@@ -122,7 +122,7 @@ export type Revenue = {
   receivedAtKey?: string
 } & Audit
 
-/** §17 — o tipo da categoria e o que classifica o gasto no resumo (§26) */
+/** o tipo da categoria e o que classifica o gasto no resumo */
 export type ExpenseCategoryKind = 'operational' | 'fixed' | 'extra'
 
 export type ExpenseCategory = {
@@ -149,7 +149,7 @@ export type Expense = {
   notes?: string
   /**
    * Preenchidos quando a despesa nasceu de um abastecimento, manutencao ou
-   * despesa fixa (§18). Marcam que o valor pertence a outro registro — editar
+   * despesa fixa. Marcam que o valor pertence a outro registro — editar
    * por aqui e sobrescrito na proxima edicao da origem.
    */
   sourceCollection?: 'fuelLogs' | 'maintenanceRecords' | 'recurringExpenses'
@@ -173,7 +173,7 @@ export type Expense = {
  * NAO e uma despesa: nao tem data nem valor realizado. As ocorrencias de cada
  * mes sao derivadas na hora (`recurringOccurrences.ts`), nunca gravadas. Isso
  * evita gerar doze documentos por ano por molde e evita a segunda fonte de
- * verdade que o §88 proibe — quem diz que o mes foi pago e a existencia da
+ * verdade que o sistema evita — quem diz que o mes foi pago e a existencia da
  * despesa apontando para ca.
  */
 export type RecurringExpense = {
@@ -204,9 +204,9 @@ export type FuelLog = {
   /** Tanque cheio permite calcular consumo real entre dois abastecimentos */
   fullTank?: boolean
   /**
-   * §18 — o abastecimento gera uma despesa Diesel e o dinheiro mora la.
+   * o abastecimento gera uma despesa Diesel e o dinheiro mora la.
    * Preco por litro NAO e guardado: e totalAmountCents / liters, dado
-   * derivado nao se grava (§88). Guardar criaria uma terceira versao do
+   * derivado nao se grava. Guardar criaria uma terceira versao do
    * mesmo numero para divergir das outras duas.
    */
   expenseId?: Id | null
@@ -233,11 +233,11 @@ export type MaintenanceRecord = {
   amountCents?: number
   nextDueDateKey?: string
   nextDueOdometerKm?: number
-  /** §19 — quando ha valor, a despesa vinculada e quem guarda o dinheiro */
+  /** quando ha valor, a despesa vinculada e quem guarda o dinheiro */
   expenseId?: Id | null
 } & Audit
 
-/** §59 — filtro de periodo padrao de todas as telas */
+/** filtro de periodo padrao de todas as telas */
 export type PeriodFilter = {
   startDateKey: string
   endDateKey: string

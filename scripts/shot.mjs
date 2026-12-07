@@ -49,7 +49,7 @@ try {
   await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle2' })
 
   /*
-   * O formulario nao vem mais preenchido — a credencial saiu do bundle (§104),
+   * O formulario nao vem mais preenchido — a credencial saiu do bundle,
    * entao o script digita. SHOT_EMAIL/SHOT_PASSWORD apontam para outra conta,
    * que e como se fotografa a tela do segundo socio.
    */

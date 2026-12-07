@@ -1,13 +1,12 @@
 # BS Multicargas
 
 CRM web de gestão financeira e operacional para caminhoneiros autônomos e pequenas
-frotas, orientado por rentabilidade. Especificação completa em [especificacao](especificacao),
-onde o produto aparece com o nome de trabalho "Caminhoneiro Expert".
+frotas, orientado por rentabilidade. Nasceu de uma planilha mensal de controle de frete,
+e hoje é usado em produção por duas transportadoras.
 
 O nome exibido vive em [src/constants/brand.ts](src/constants/brand.ts) — um lugar só.
 
-**Status:** as oito fases do especificacao estão concluídas. Todo o escopo do MVP
-(§77) está de pé, persistindo no Firestore.
+**Status:** todo o escopo do MVP está de pé, persistindo no Firestore.
 
 ---
 
@@ -43,7 +42,7 @@ node --env-file=.env scripts/bootstrap.mjs
 ```
 
 `scripts/bootstrap.mjs` cria a conta de acesso, o workspace, o vínculo de dono e
-as 15 categorias padrão (§40, §75). É idempotente. Roda com o SDK **cliente**, não
+as 15 categorias padrão. É idempotente. Roda com o SDK **cliente**, não
 o Admin: tudo que ele escreve passa pelas mesmas Security Rules que a aplicação —
 se o script passa, as regras estão certas.
 
@@ -87,7 +86,7 @@ por quê. Para ter dados, use `bootstrap.mjs` + `seed.mjs` num projeto real.
 
 Todas são valores públicos do SDK cliente do Firebase (Console → Configurações do
 projeto → Seus apps → Configuração do SDK). Nenhum segredo administrativo vai para
-o frontend (§72).
+o frontend.
 
 | Variável | Descrição |
 |---|---|
@@ -157,7 +156,7 @@ npm run build && npx firebase deploy --only hosting
 
 ```
 src/
-  app/router.tsx           rotas (§56)
+  app/router.tsx           rotas
   components/
     layout/                AppShell, Sidebar, Topbar, PageHeader
     ui/                    Card, StatCard, Badge, states
@@ -168,7 +167,7 @@ src/
     vehicles/  drivers/  clients/  categories/
     workspace/             qual empresa a sessão lê e escreve
   services/financial/      TODA fórmula financeira vive aqui
-  firebase/config.ts       inicialização única (§74)
+  firebase/config.ts       inicialização única
   lib/                     formatação pt-BR, dateKey, períodos
   types/                   tipos de domínio
   constants/               categorias padrão
@@ -190,7 +189,7 @@ componente  →  hooks (TanStack Query)  →  service  →  repository  →  Fir
 - `features/<x>/useXs.ts` — query + mutations + invalidação. Criar e editar
   compartilham uma mutation: mesmo formulário, mesmo erro, mesma invalidação.
 - `features/<x>/XFormModal.tsx` — Zod + React Hook Form. Falha de rede mantém o
-  modal aberto com tudo preenchido (§46).
+  modal aberto com tudo preenchido.
 
 `features/vehicles/` é o molde. Motoristas, clientes e categorias são o mesmo
 arquivo com outros campos.
@@ -214,13 +213,13 @@ especial. O `Timestamp` continua no documento como `createdAt`, para ordenação
 
 `safeDivide` devolve `null` quando o divisor é zero ou negativo, e todo formatter
 converte `null` em `—`. A planilha original mostrava `#DIV/0!`; aqui isso não
-chega na tela (§27, §94).
+chega na tela.
 
 ---
 
 ## Modelo de dados
 
-Multi-tenant por workspace, tudo em subcoleção (§34–§36):
+Multi-tenant por workspace, tudo em subcoleção:
 
 ```
 users/{uid}                              perfil + workspaceIds
@@ -236,7 +235,7 @@ workspaces/{workspaceId}
 **Categoria é dado, não coluna.** Não existe campo `diesel` ou `pedagio` em lugar
 nenhum: uma despesa aponta para `categoryId`, e é o `kind` da categoria
 (`operational` / `fixed` / `extra`) que classifica o gasto no resumo. Foi assim que
-a planilha travou, e é o que o §16 proíbe repetir.
+a planilha travou, e é o que o sistema não repete.
 
 Segurança em [firestore.rules](firestore.rules): usuário só lê e escreve em
 workspace do qual é membro, validado no servidor. Índices compostos em
@@ -251,7 +250,7 @@ npm test
 ```
 
 46 testes, todos sobre a camada de cálculo. O bloco mais importante reproduz os
-números reais da planilha original (§31) e serve de **teste de regressão**:
+números reais da planilha original e serve de **teste de regressão**:
 
 | | |
 |---|---|
@@ -294,7 +293,7 @@ acontece dentro de `calculateFinancialSummary`, que já filtra por data e veícu
 O gráfico de evolução tem consulta própria, porque o intervalo muda com o modo
 (6 meses, 4 trimestres ou 3 anos). Buscar sempre o maior encareceria a tela para
 quem só olha o mensal. Quando o volume crescer, é aqui que entra
-`monthlySummaries` (§48): a série vira uma leitura por balde em vez de varrer
+`monthlySummaries`: a série vira uma leitura por balde em vez de varrer
 lançamento por lançamento.
 
 ### Margem é sobre a receita, não sobre o custo
@@ -325,7 +324,7 @@ igual a um caminhão que rodou 500 km e a outro que rodou 8.000.
 
 ### Abastecimento e manutenção não são dinheiro próprio
 
-O gasto deles mora numa **despesa vinculada**, apontada por `expenseId` (§18, §19).
+O gasto deles mora numa **despesa vinculada**, apontada por `expenseId`.
 No extrato e no resumo aparece a despesa; o registro operacional guarda só o que é
 operacional — litros, odômetro, oficina, próxima revisão. É isso que impede o mesmo
 gasto de ser contado duas vezes.
@@ -336,7 +335,7 @@ sem origem) — nenhum dos dois se conserta sozinho. Excluir o registro exclui a
 despesa junto, pelo mesmo motivo.
 
 **Preço por litro não é guardado**: é `totalAmountCents / liters`, dado derivado
-não se grava (§88). E a despesa carrega exatamente o valor pago, nunca
+não se grava. E a despesa carrega exatamente o valor pago, nunca
 litros × preço recomposto — o arredondamento criaria centavos de diferença entre
 o que o posto cobrou e o que o sistema conta como gasto. Há teste para isso.
 
@@ -354,20 +353,20 @@ o `isError` das sub-consultas não era checado. Um zero plausível é pior que u
 erro — o usuário acredita nele. Toda tela que soma dinheiro de mais de uma
 consulta precisa checar o erro de todas antes de exibir qualquer número.
 
-## Decisões que se afastam do especificacao
+## Decisões de implementação
 
-- **Ranking de barras no lugar do donut** de distribuição de custos. O §9 aceita
+- **Ranking de barras no lugar do donut** de distribuição de custos. A especificação aceitava
   "donut ou barras"; com 10+ categorias o donut só é legível se cada fatia tiver
   cor própria, e uma paleta categórica de 10 cores não passa no teste de separação
   para daltonismo. No ranking o nome fica em cima da barra — identidade nunca
   depende da cor.
-- **Formulário de viagem é modal**, como o dos outros cadastros. O §56 lista
+- **Formulário de viagem é modal**, como o dos outros cadastros. A especificação listava
   `/viagens/nova` e `/viagens/:id/editar` como rotas; elas existem e funcionam,
   mas redirecionam em vez de virar páginas próprias.
 - **Colunas somem por largura de container, não de janela.** A sidebar come 260px,
   então uma janela de 1600px deixa ~1280px para a tabela — breakpoint de tela
   mantinha coluna visível que não cabia, e a última ficava cortada.
-- **Cores de gráfico são passos mais escuros** de `success`/`danger`/`blue` do §62.
+- **Cores de gráfico são passos mais escuros** de `success`/`danger`/`blue` da paleta de UI.
   O trio original (`#22C55E`/`#EF4444`/`#2563EB`) reprova em separação CVD
   (deutan ΔE 7,4) e em contraste sobre branco. Os tokens `--color-chart-*` em
-  `src/index.css` passam. As cores de UI do §62 seguem inalteradas.
+  `src/index.css` passam. As cores de UI seguem inalteradas.

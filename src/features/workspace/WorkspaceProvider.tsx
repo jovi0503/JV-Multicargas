@@ -8,7 +8,7 @@ import { WorkspaceContext } from './useWorkspace'
 /**
  * Resolve em qual workspace a sessao escreve.
  *
- * O vinculo mora em `users/{uid}.workspaceIds` (§34). Sem esse campo nao da
+ * O vinculo mora em `users/{uid}.workspaceIds`. Sem esse campo nao da
  * para descobrir os workspaces de um usuario sem collectionGroup nos membros,
  * que custaria um indice e uma leitura a mais em todo login.
  *
@@ -66,7 +66,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         if (canceled) return
-        // §71 — nada de mensagem crua do Firebase na tela.
+        // nada de mensagem crua do Firebase na tela.
         setError('Não foi possível carregar os dados da empresa.')
       })
       .finally(() => {

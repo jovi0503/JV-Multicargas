@@ -51,7 +51,7 @@ const fuel = (partial: Partial<FuelLog> & { vehicleId: string }): FuelLog => ({
   ...partial,
 })
 
-describe('ranking de viagens (§24)', () => {
+describe('ranking de viagens', () => {
   const boa = trip({ distanceKm: 1000, destination: 'Barreiras' })
   const ruim = trip({ distanceKm: 500, destination: 'Itaberaba' })
   const cancelada = trip({ distanceKm: 900, status: 'canceled', destination: 'Aracaju' })
@@ -95,7 +95,7 @@ describe('ranking de viagens (§24)', () => {
   })
 })
 
-describe('rentabilidade por destino (§24)', () => {
+describe('rentabilidade por destino', () => {
   const a1 = trip({ destination: 'Barreiras', distanceKm: 800 })
   const a2 = trip({ destination: 'Barreiras', distanceKm: 900 })
   const b1 = trip({ destination: 'Itaberaba', distanceKm: 250 })
@@ -142,7 +142,7 @@ describe('rentabilidade por destino (§24)', () => {
   })
 })
 
-describe('rentabilidade por veiculo (§24)', () => {
+describe('rentabilidade por veiculo', () => {
   const vehicles: Vehicle[] = [
     { id: 'v1', name: 'Scania', plate: 'AAA1A11', active: true, ...audit },
     { id: 'v2', name: 'Volvo', plate: 'BBB2B22', active: true, ...audit },

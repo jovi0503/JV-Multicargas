@@ -12,7 +12,7 @@ dist
 dist-ssr
 *.local
 
-# Ambiente — §73. O .example fica versionado, o resto nao.
+# Ambiente. O .example fica versionado, o resto nao.
 .env
 .env.*
 !.env.example

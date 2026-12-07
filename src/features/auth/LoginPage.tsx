@@ -31,7 +31,7 @@ export function LoginPage({ mode }: { mode: 'signin' | 'signup' }) {
     // VITE_APP_LOGIN_EMAIL/PASSWORD — e tudo que o Vite injeta com prefixo
     // VITE_ vai para o bundle em texto puro, entao a senha era publica para
     // qualquer pessoa com o link. Agora cada socio digita a propria credencial,
-    // que e o que torna possivel saber QUEM esta logado (§104).
+    // que e o que torna possivel saber QUEM esta logado.
     defaultValues: { email: '', password: '' },
   })
 

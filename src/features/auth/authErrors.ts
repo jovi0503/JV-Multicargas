@@ -1,4 +1,4 @@
-/** §71 — o usuario nunca ve o codigo cru do Firebase. */
+/** o usuario nunca ve o codigo cru do Firebase. */
 export function authErrorMessage(error: unknown): string {
   const code =
     typeof error === 'object' && error !== null && 'code' in error

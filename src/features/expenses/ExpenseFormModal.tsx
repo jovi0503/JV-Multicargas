@@ -102,7 +102,7 @@ export function ExpenseFormModal({
     }
   })
 
-  // §17 — categoria inativa some do formulário, mas continua selecionável se
+  // categoria inativa some do formulário, mas continua selecionável se
   // for a da despesa sendo editada; senão o campo apareceria vazio.
   const options = (categories ?? []).filter(
     (category) => category.active || category.id === expense?.categoryId

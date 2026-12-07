@@ -12,7 +12,7 @@ import type { Expense, ExpenseCategory, Revenue, Trip } from '@/types'
 
 /**
  * Intl pt-BR separa "R$" do numero com espaco nao-quebravel. Normaliza para
- * o teste poder comparar com o texto do especificacao.
+ * o teste poder comparar com o texto da especificacao.
  */
 const money = (cents: number | null) =>
   formatCurrency(cents).replace(/\s/g, ' ')
@@ -89,11 +89,11 @@ const empty: FinancialInput = {
 }
 
 // ————————————————————————————————————————————————————————————
-// §31 — teste de regressao com os numeros reais da planilha.
+// teste de regressao com os numeros reais da planilha.
 // Se um destes quebrar, a formula mudou. Nao "conserte" o esperado.
 // ————————————————————————————————————————————————————————————
 
-describe('§31 — validacao com os dados da planilha', () => {
+describe('validacao com os dados da planilha', () => {
   const summary = calculateFinancialSummary({
     ...empty,
     revenues: [revenue({ amountCents: 5_245_000 })],
@@ -143,7 +143,7 @@ describe('§31 — validacao com os dados da planilha', () => {
 
 // ————————————————————————————————————————————————————————————
 
-describe('safeDivide (§27)', () => {
+describe('safeDivide', () => {
   it('divide normalmente', () => {
     expect(safeDivide(10, 2)).toBe(5)
   })
@@ -165,7 +165,7 @@ describe('safeDivide (§27)', () => {
   })
 })
 
-describe('classificacao por tipo de categoria (§26)', () => {
+describe('classificacao por tipo de categoria', () => {
   const summary = calculateFinancialSummary({
     ...empty,
     expenses: [
@@ -210,7 +210,7 @@ describe('filtros do periodo', () => {
     expect(summary.revenueCents).toBe(200_000)
   })
 
-  it('exclui receita cancelada (§26)', () => {
+  it('exclui receita cancelada', () => {
     const summary = calculateFinancialSummary({
       ...empty,
       revenues: [
@@ -267,7 +267,7 @@ describe('filtros do periodo', () => {
   })
 })
 
-describe('dias trabalhados (§29)', () => {
+describe('dias trabalhados', () => {
   it('conta dias distintos, nao lancamentos', () => {
     const summary = calculateFinancialSummary({
       ...empty,
@@ -308,7 +308,7 @@ describe('dias trabalhados (§29)', () => {
   })
 })
 
-describe('cenarios de borda (§79)', () => {
+describe('cenarios de borda', () => {
   it('periodo sem nenhum lancamento', () => {
     const summary = calculateFinancialSummary(empty)
     expect(summary.revenueCents).toBe(0)
@@ -319,7 +319,7 @@ describe('cenarios de borda (§79)', () => {
     expect(summary.workedDays).toBe(0)
   })
 
-  it('receita zero devolve margem null, nao NaN (§26)', () => {
+  it('receita zero devolve margem null, nao NaN', () => {
     const summary = calculateFinancialSummary({
       ...empty,
       expenses: [expense({ amountCents: 50_000 })],
@@ -381,7 +381,7 @@ describe('cenarios de borda (§79)', () => {
   })
 })
 
-describe('distribuicao de custos (§9)', () => {
+describe('distribuicao de custos', () => {
   const slices = calculateCostDistribution({
     period: JULHO,
     categories: CATEGORIES,
@@ -409,7 +409,7 @@ describe('distribuicao de custos (§9)', () => {
   })
 })
 
-describe('rentabilidade por viagem (§30)', () => {
+describe('rentabilidade por viagem', () => {
   it('calcula lucro, margem e lucro/km', () => {
     const result = calculateTripProfitability(
       { id: 't1', distanceKm: 1000, workedHours: 20 },

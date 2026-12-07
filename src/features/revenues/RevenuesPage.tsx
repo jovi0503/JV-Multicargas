@@ -61,7 +61,7 @@ export function RevenuesPage() {
     [data, statusFilter, clientFilter]
   )
 
-  /** §26 — cancelada não entra no faturamento. */
+  /** cancelada não entra no faturamento. */
   const totals = useMemo(() => {
     const valid = (data ?? []).filter((r) => r.status !== 'canceled')
     const sum = (list: Revenue[]) => list.reduce((acc, r) => acc + r.amountCents, 0)

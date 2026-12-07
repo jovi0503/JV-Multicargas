@@ -11,7 +11,7 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       /*
-       * Cache longo de proposito. Cada workspace tem um unico usuario (§104),
+       * Cache longo de proposito. Cada workspace tem um unico usuario,
        * entao ninguem mais escreve por baixo — o cache so pode ficar velho
        * contra a propria pessoa, em duas abas ou celular mais desktop.
        *

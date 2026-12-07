@@ -1,5 +1,5 @@
 /**
- * CRUD generico sobre as subcolecoes do workspace — §36, §85.
+ * CRUD generico sobre as subcolecoes do workspace.
  *
  * Existe porque sao nove colecoes com exatamente a mesma forma
  * (vehicles, drivers, clients, trips, revenues, expenses, expenseCategories,

@@ -110,7 +110,7 @@ export function ReportsPage() {
       {header}
 
       <div className="space-y-5">
-        {/* §24 — Financeiro */}
+        {/* Financeiro */}
         <Card>
           <CardHeader
             title="Financeiro"
@@ -178,7 +178,7 @@ export function ReportsPage() {
           </div>
         </Card>
 
-        {/* §24 — Eficiência */}
+        {/* Eficiência */}
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card>
             <CardHeader title="Por quilômetro" subtitle={formatKm(summary.totalKm)} />
@@ -284,7 +284,7 @@ export function ReportsPage() {
           )}
         </Card>
 
-        {/* §24 — Viagens */}
+        {/* Viagens */}
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <TripRanking
             title="Viagens mais lucrativas"
@@ -298,7 +298,7 @@ export function ReportsPage() {
           />
         </section>
 
-        {/* §24 — Destinos e veículos */}
+        {/* Destinos e veículos */}
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Card>
             <CardHeader title="Destinos mais rentáveis" subtitle="Agrupado por destino" />
@@ -329,7 +329,7 @@ export function ReportsPage() {
           </Card>
         </section>
 
-        {/* §24 — Custos */}
+        {/* Custos */}
         <Card>
           <CardHeader title="Custos por categoria" subtitle="Do maior para o menor" />
           {data.costDistribution.length === 0 ? (

@@ -15,7 +15,7 @@ interface ImportMetaEnv {
    * (bootstrap, seed, backup), que leem process.env e nunca vao para o bundle.
    * Sem a declaracao, tentar le-las no frontend vira erro de compilacao — que
    * e exatamente o que deve acontecer: credencial no bundle e credencial
-   * publica (§104).
+   * publica.
    */
 }
 

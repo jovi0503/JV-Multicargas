@@ -368,7 +368,7 @@ export function FreightCalculatorPage() {
             </ul>
           </Card>
 
-          {/* §2, pergunta 10 — a única tela que responde isto */}
+          {/* "quanto preciso cobrar?" — a única tela que responde isto */}
           <Card>
             <CardHeader
               title="Quanto cobrar"

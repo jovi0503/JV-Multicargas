@@ -1,5 +1,5 @@
 {
-  "//": "especificacao §51. dateKey/startDateKey sao strings YYYY-MM-DD: range query lexicografica, sem indice especial para o filtro de periodo sozinho. Os compostos abaixo cobrem filtro + periodo na mesma consulta.",
+  "//": "dateKey/startDateKey sao strings YYYY-MM-DD: range query lexicografica, sem indice especial para o filtro de periodo sozinho. Os compostos abaixo cobrem filtro + periodo na mesma consulta.",
   "indexes": [
     {
       "collectionGroup": "expenses",

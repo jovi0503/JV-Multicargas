@@ -22,7 +22,7 @@ export const MAINTENANCE_TYPE_LABEL: Record<MaintenanceType, string> = {
 }
 
 /**
- * A despesa que a manutencao gera (§19).
+ * A despesa que a manutencao gera.
  *
  * `null` quando nao ha valor: manutencao em garantia ou feita pelo proprio
  * motorista e registro operacional, nao gasto. Criar despesa de R$ 0,00
@@ -103,7 +103,7 @@ export const maintenanceService = {
     removeWithLinkedExpense(workspaceId, 'maintenanceRecords', id),
 }
 
-/** §19 — manutencao vencida por data ou por odometro do veiculo. */
+/** manutencao vencida por data ou por odometro do veiculo. */
 export function isMaintenanceDue(
   record: Pick<MaintenanceRecord, 'nextDueDateKey' | 'nextDueOdometerKm'>,
   todayKey: string,

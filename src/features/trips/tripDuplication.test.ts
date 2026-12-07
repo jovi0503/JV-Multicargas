@@ -132,7 +132,7 @@ describe('duplicateExpense', () => {
   })
 })
 
-describe('isCopyableExpense (§18 — não duplicar dinheiro de outro registro)', () => {
+describe('isCopyableExpense (não duplicar dinheiro de outro registro)', () => {
   it('despesa lançada na mão é copiável', () => {
     expect(isCopyableExpense(expense())).toBe(true)
   })

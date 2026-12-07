@@ -8,7 +8,7 @@
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 
-    /* Strict — §81.7: evitar `any` */
+    /* Strict: evitar `any` */
     "strict": true,
 
     "paths": { "@/*": ["./src/*"] },

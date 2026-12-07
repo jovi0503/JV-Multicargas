@@ -1,5 +1,5 @@
 /**
- * Peças de validacao compartilhadas pelos formularios (§81.6).
+ * Peças de validacao compartilhadas pelos formularios.
  *
  * Os formularios trabalham com string em todo campo, porque e isso que um
  * <input> entrega. A conversao para numero acontece no mapeamento para o
@@ -40,7 +40,7 @@ export function toNumber(value?: string): number | undefined {
 }
 
 /**
- * Valor monetario obrigatorio, em centavos inteiros (§46).
+ * Valor monetario obrigatorio, em centavos inteiros.
  *
  * `z.custom` em vez de `z.number().positive()` porque o campo vazio chega como
  * `undefined` e a cadeia normal dispara a mensagem generica de tipo

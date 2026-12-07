@@ -4,9 +4,9 @@ import { formatCurrency, formatPercent } from '@/lib/format'
 import type { CostSlice } from '@/services/financial/financialCalculations'
 
 /**
- * "Onde estou gastando?" (§67) — ranking de categorias.
+ * "Onde estou gastando?" — ranking de categorias.
  *
- * Barras ordenadas em vez do donut do §9 (que aceita "donut ou barras"):
+ * Barras ordenadas em vez de donut:
  * com 10+ categorias o donut so e legivel se cada fatia tiver cor propria, e
  * uma paleta categorica de 10 nao passa no teste de separacao para daltonismo.
  * Aqui o nome fica em cima da barra — a identidade nunca depende da cor.

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
-/** Card base — §66: fundo branco, borda fina, sombra minima. */
+/** Card base — fundo branco, borda fina, sombra minima. */
 export function Card({
   className,
   children,

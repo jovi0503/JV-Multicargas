@@ -1,7 +1,7 @@
 /**
- * Formatacao pt-BR — §61.
+ * Formatacao pt-BR.
  *
- * §27: metrica que nao pode ser calculada exibe "—". Nunca NaN, Infinity
+ * metrica que nao pode ser calculada exibe "—". Nunca NaN, Infinity
  * ou #DIV/0!. Por isso todo formatter aceita null e testa isFinite: um
  * `safeDivide` esquecido em qualquer tela morre aqui, nao na cara do usuario.
  */

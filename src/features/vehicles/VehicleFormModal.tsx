@@ -98,7 +98,7 @@ export function VehicleFormModal({
       })
       onClose()
     } catch (error) {
-      // §46 — o modal fica aberto com tudo preenchido para tentar de novo.
+      // o modal fica aberto com tudo preenchido para tentar de novo.
       setFormError(firestoreErrorMessage(error))
     }
   })

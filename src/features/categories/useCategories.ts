@@ -43,7 +43,7 @@ export function useDeleteCategory() {
 }
 
 /**
- * O resumo financeiro classifica cada despesa pelo `kind` da categoria (§26).
+ * O resumo financeiro classifica cada despesa pelo `kind` da categoria.
  * Este mapa e o que a camada de calculo consome.
  */
 export function useCategoryMap(): Map<string, ExpenseCategory> {

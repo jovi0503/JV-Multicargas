@@ -46,7 +46,7 @@ describe('maintenanceReserveCents — reserva por km', () => {
 
   it('taxa alta em viagem longa continua exata', () => {
     // 3.200 km x R$ 1,50 = R$ 4.800,00 — sem erro de ponto flutuante,
-    // porque a conta é feita em centavos inteiros (§46).
+    // porque a conta é feita em centavos inteiros.
     expect(
       maintenanceReserveCents({ distanceKm: 3200, maintenanceReservePerKmCents: 150 })
     ).toBe(480_000)

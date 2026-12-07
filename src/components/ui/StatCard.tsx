@@ -9,13 +9,13 @@ export type StatCardProps = {
   title: string
   subtitle?: string
   value: string
-  /** null => "—" (§27) */
+  /** null => "—" */
   delta?: number | null
   deltaLabel?: string
   footer?: { label: string; to: string }
-  /** Card de maior destaque do painel, em navy (§8/§66) */
+  /** Card de maior destaque do painel, em navy */
   hero?: boolean
-  /** Prejuizo pinta o valor de vermelho (§8) */
+  /** Prejuizo pinta o valor de vermelho */
   negative?: boolean
   children?: ReactNode
 }
@@ -70,7 +70,7 @@ export function StatCard({
       {/*
         Card comum e 1/6 da largura util: "R$ 54.319,00" a 30px encosta na
         borda. O card de destaque tem o dobro do espaco e mantem o tamanho
-        cheio do §63; os outros descem para 24px, que cabe com folga.
+        cheio da escala tipografica; os outros descem para 24px, que cabe com folga.
       */}
       <p
         className={cn(
@@ -114,7 +114,7 @@ export function StatCard({
   )
 }
 
-/** Linha compacta rotulo/valor — usada nos cards de rentabilidade (§10). */
+/** Linha compacta rotulo/valor — usada nos cards de rentabilidade. */
 export function MetricRow({
   label,
   value,

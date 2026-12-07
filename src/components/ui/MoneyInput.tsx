@@ -2,9 +2,9 @@ import { cn } from '@/lib/cn'
 import { formatCurrency } from '@/lib/format'
 
 /**
- * Campo de dinheiro — §54.
+ * Campo de dinheiro.
  *
- * O valor trafega em CENTAVOS INTEIROS, nunca em reais fracionados (§46).
+ * O valor trafega em CENTAVOS INTEIROS, nunca em reais fracionados.
  * Nao existe parse de "1.234,56" em lugar nenhum: os digitos entram pela
  * direita, como em maquininha de cartao — 1 vira R$ 0,01, 1234 vira R$ 12,34.
  * Isso elimina de uma vez ponto vs virgula, separador de milhar e colagem de

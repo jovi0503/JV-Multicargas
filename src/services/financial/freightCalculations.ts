@@ -1,11 +1,11 @@
 /**
- * Calculadora de frete — §25.
+ * Calculadora de frete.
  *
  * A unica conta do sistema que olha para frente: todas as outras somam o que
- * ja aconteceu. Responde a pergunta 10 do §2 — "quanto preciso cobrar para a
+ * ja aconteceu. Responde ao "quanto preciso cobrar para a
  * viagem valer a pena?".
  *
- * Tudo em centavos inteiros, como o resto (§46). Litros e km/l sao decimais
+ * Tudo em centavos inteiros, como o resto. Litros e km/l sao decimais
  * porque sao medidas fisicas, nao dinheiro.
  */
 import { safeDivide } from './financialCalculations'
@@ -13,7 +13,7 @@ import { safeDivide } from './financialCalculations'
 export type FreightInput = {
   distanceKm: number
   freightAmountCents: number
-  /** Consumo medio do caminhao. Vem do historico quando existe (§24). */
+  /** Consumo medio do caminhao. Vem do historico quando existe. */
   kmPerLiter: number
   dieselPricePerLiterCents: number
   tollCents: number
@@ -81,7 +81,7 @@ export function calculateFreight(input: FreightInput): FreightEstimate {
  *   frete = custo / (1 - margem)
  *
  * Nao e `custo * (1 + margem)`: essa formula da o lucro sobre o CUSTO, e a
- * margem do sistema inteiro (§26) e sobre a RECEITA. Cobrar custo + 20% num
+ * margem do sistema inteiro e sobre a RECEITA. Cobrar custo + 20% num
  * frete de R$ 1.000 de custo daria R$ 1.200 com margem de 16,7%, nao 20%.
  *
  * Margem de 100% ou mais nao tem solucao — nenhum preco finito deixa o custo

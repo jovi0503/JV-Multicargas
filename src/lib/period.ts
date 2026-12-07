@@ -1,5 +1,5 @@
 /**
- * Presets de periodo — §59.
+ * Presets de periodo.
  * Todo preset vira o mesmo par de dateKeys; nenhuma tela inventa o seu.
  */
 import { endOfWeek, startOfWeek, subMonths } from 'date-fns'

@@ -70,7 +70,7 @@ function ChartTooltip({
 }
 
 /**
- * "Meu lucro esta aumentando?" (§67).
+ * "Meu lucro esta aumentando?".
  * Eixo unico: as tres series sao reais, entao dividem a mesma escala.
  */
 export function FinancialEvolutionChart({

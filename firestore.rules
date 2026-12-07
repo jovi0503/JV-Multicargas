@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// especificacao §50 — ninguem acessa workspace do qual nao e membro.
+// Ninguem acessa workspace do qual nao e membro.
 // O default do Firestore e negar: so o que esta explicitamente permitido passa.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -25,7 +25,7 @@ service cloud.firestore {
       return isMember(workspaceId) && role(workspaceId) in ['owner', 'admin'];
     }
 
-    // Perfil do proprio usuario (§33). `workspaceIds` mora aqui: sem ele nao da
+    // Perfil do proprio usuario. `workspaceIds` mora aqui: sem ele nao da
     // para descobrir de quais workspaces o usuario e membro sem collectionGroup.
     match /users/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
@@ -40,15 +40,18 @@ service cloud.firestore {
 
       match /members/{userId} {
         allow read: if isMember(workspaceId);
-        // O dono se auto-adiciona logo apos criar o workspace; depois disso
-        // so owner/admin adicionam gente.
-        allow create: if isSignedIn()
-                      && (request.auth.uid == userId || canWrite(workspaceId));
+        // O dono se auto-adiciona no mesmo batch que cria o workspace (por isso
+        // getAfter). Sem a checagem de ownerId, qualquer conta se adicionaria
+        // como owner de qualquer workspace. Depois disso so owner/admin.
+        allow create: if isSignedIn() && (
+                        (request.auth.uid == userId
+                          && getAfter(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid)
+                        || canWrite(workspaceId));
         allow update, delete: if canWrite(workspaceId);
       }
 
       // vehicles, drivers, clients, trips, revenues, expenses,
-      // expenseCategories, fuelLogs, maintenanceRecords, monthlySummaries (§36)
+      // expenseCategories, fuelLogs, maintenanceRecords, monthlySummaries
       match /{collection}/{docId} {
         allow read: if isMember(workspaceId);
         allow write: if canWrite(workspaceId);

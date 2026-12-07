@@ -18,7 +18,7 @@ import { useWorkspace } from '@/features/workspace/useWorkspace'
 import { NAV_GROUPS } from './navigation'
 
 /**
- * §24 — lançar em poucos segundos. `?novo=1` faz a tela de destino já abrir
+ * lançar em poucos segundos. `?novo=1` faz a tela de destino já abrir
  * o formulário, então é um clique só.
  */
 const LAUNCH_OPTIONS = [
@@ -46,7 +46,7 @@ export function Sidebar({
 }) {
   const [launchOpen, setLaunchOpen] = useState(false)
   // Empresa da sessao. Com um socio por workspace, o nome fixo mostraria a
-  // marca de um na tela do outro (§104).
+  // marca de um na tela do outro.
   const { name: company } = useWorkspace()
 
   return (

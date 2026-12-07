@@ -10,8 +10,8 @@ export type RevenueInput = Omit<Revenue, 'id' | 'createdAt' | 'updatedAt'>
 export const revenueService = {
   /**
    * Range e ordenacao no mesmo campo (`dateKey`), entao o Firestore resolve
-   * com o indice de campo unico — nao precisa de composto (§51). Filtro por
-   * veiculo/cliente fica no cliente, sobre o periodo ja carregado (§47).
+   * com o indice de campo unico — nao precisa de composto. Filtro por
+   * veiculo/cliente fica no cliente, sobre o periodo ja carregado.
    */
   list: (workspaceId: string, period: { startDateKey: string; endDateKey: string }) =>
     repo.list(

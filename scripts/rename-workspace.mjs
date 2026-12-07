@@ -5,7 +5,7 @@
  *     node --env-file=.env scripts/rename-workspace.mjs [--apply]
  *
  * O nome aparece na sidebar e na trilha da topbar, e as iniciais do avatar
- * saem dele — e o que diz ao socio de qual empresa e a tela (§104).
+ * saem dele — e o que diz ao socio de qual empresa e a tela.
  */
 import { initializeApp } from 'firebase/app'
 import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'

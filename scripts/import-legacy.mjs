@@ -184,7 +184,7 @@ async function main() {
         code: tripCode(trip.startDate),
         startDateKey: trip.startDate,
         endDateKey: trip.endDate,
-        // §8 do arquivo: nao inventar origem/destino. O texto da coluna
+        // Regra do arquivo de origem: nao inventar origem/destino. O texto da coluna
         // DESTINO da planilha vai inteiro em routeLabel, sem geocodificar.
         routeLabel: trip.routeLabel,
         distanceKm: trip.distanceKm,
@@ -231,7 +231,7 @@ async function main() {
   await batch.commit()
   console.log('\nGravado.')
 
-  // —— Validação (§12 e §20 do arquivo) ——
+  // —— Validação (regras do arquivo de origem) ——
   // Recalcula lendo do banco, com implementacao independente da do app: se as
   // duas concordam, o numero e o mesmo por dois caminhos diferentes.
   const read = async (name) =>

@@ -1,5 +1,5 @@
 /**
- * Agregacoes de relatorio — §24.
+ * Agregacoes de relatorio.
  *
  * Funcoes puras, como o resto de `services/financial/`. Nenhuma delas
  * reimplementa formula: lucro, margem e por-km vem de
@@ -12,7 +12,7 @@ import type { Expense, FuelLog, Revenue, Trip, Vehicle } from '@/types'
 
 export type RankedTrip = { trip: Trip; result: TripProfitability }
 
-/** Viagens do maior para o menor lucro (§24). Canceladas e folgas ficam de fora. */
+/** Viagens do maior para o menor lucro. Canceladas e folgas ficam de fora. */
 export function rankTripsByProfit(
   trips: Trip[],
   revenues: Revenue[],
@@ -59,7 +59,7 @@ function summarize(key: string, label: string, entries: RankedTrip[]): GroupResu
 }
 
 /**
- * Destinos mais rentaveis (§24).
+ * Destinos mais rentaveis.
  * Agrupa pelo destino, ou pelo rotulo da rota quando a viagem nao e de cidade
  * a cidade — e o caso de "retorno" e "coleta", que na planilha antiga ficavam
  * na mesma coluna de destino.
@@ -79,7 +79,7 @@ export function calculateDestinationProfitability(ranked: RankedTrip[]): GroupRe
     .sort((a, b) => b.profitCents - a.profitCents)
 }
 
-/** Rentabilidade por veiculo (§24) — inclui o custo por km, que e o que compara frota. */
+/** Rentabilidade por veiculo — inclui o custo por km, que e o que compara frota. */
 export function calculateVehicleProfitability(
   ranked: RankedTrip[],
   vehicles: Vehicle[]
@@ -218,7 +218,7 @@ export function calculateFuelSegments(logs: FuelLog[]): Map<string, FuelSegment>
   return result
 }
 
-/** Media de lucro por viagem (§24). null sem viagem no periodo. */
+/** Media de lucro por viagem. null sem viagem no periodo. */
 export function averageProfitPerTrip(ranked: RankedTrip[]): number | null {
   if (!ranked.length) return null
   const total = ranked.reduce((acc, e) => acc + e.result.profitCents, 0)

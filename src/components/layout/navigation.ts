@@ -1,4 +1,4 @@
-/** Navegacao da sidebar — §5. */
+/** Navegacao da sidebar. */
 import {
   Building2,
   Calculator,
@@ -69,7 +69,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ]
 
-/** Rota -> titulo, para o breadcrumb da topbar (§6). */
+/** Rota -> titulo, para o breadcrumb da topbar. */
 export const ROUTE_TITLES: Record<string, string> = Object.fromEntries(
   NAV_GROUPS.flatMap((group) => group.items.map((item) => [item.to, item.label]))
 )

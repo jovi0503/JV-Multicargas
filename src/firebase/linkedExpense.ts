@@ -2,7 +2,7 @@
  * Registro operacional + despesa vinculada, em uma escrita atomica.
  *
  * Abastecimento e manutencao NAO sao dinheiro proprio: o dinheiro deles mora
- * numa despesa, apontada por `expenseId` (§18, §45). Isso e o que impede o
+ * numa despesa, apontada por `expenseId`. Isso e o que impede o
  * mesmo gasto de ser contado duas vezes — no extrato e no resumo aparece a
  * despesa, e o registro operacional guarda so o que e operacional (litros,
  * odometro, oficina).

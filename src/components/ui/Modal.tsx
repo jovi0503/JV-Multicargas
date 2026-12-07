@@ -101,7 +101,7 @@ export function Modal({
   )
 }
 
-/** §44/§91 — excluir sempre pede confirmacao. */
+/** excluir sempre pede confirmacao. */
 export function ConfirmDialog({
   open,
   onClose,

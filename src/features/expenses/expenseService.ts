@@ -29,7 +29,7 @@ export const expenseService = {
    *
    * Consulta por `sourceMonthKey` e nao por periodo de data porque as duas
    * divergem: o financiamento de setembro pago em 2 de outubro tem dateKey em
-   * outubro. Igualdade em campo unico dispensa indice composto (§51).
+   * outubro. Igualdade em campo unico dispensa indice composto.
    */
   listBySourceMonth: (workspaceId: string, monthKey: string) =>
     repo.list(workspaceId, where('sourceMonthKey', '==', monthKey)),

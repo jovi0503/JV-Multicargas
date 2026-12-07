@@ -12,7 +12,7 @@
 import { QueryClient } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
 
-const WS = '***REMOVED***'
+const WS = 'ws-transportadora-a'
 
 /** Chaves de lista reais, como os hooks montam. */
 const LIST_KEYS: Record<string, unknown[][]> = {
@@ -76,7 +76,7 @@ describe('invalidacao por prefixo — sustenta o cache longo do main.tsx', () =>
 
   it('nao derruba o cache de outro workspace', async () => {
     const client = new QueryClient()
-    const other = ['expenses', '***REMOVED***', '2026-08-01', '2026-08-31']
+    const other = ['expenses', 'ws-transportadora-b', '2026-08-01', '2026-08-31']
     client.setQueryData(['expenses', WS, '2026-08-01', '2026-08-31'], [])
     client.setQueryData(other, [])
 

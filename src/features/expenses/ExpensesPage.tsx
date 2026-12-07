@@ -79,7 +79,7 @@ export function ExpensesPage() {
   )
 
   /**
-   * §26 — o resumo separa por `kind` da categoria, não por nome.
+   * o resumo separa por `kind` da categoria, não por nome.
    *
    * Soma `rows`, não o período inteiro: os cards precisam descrever o que está
    * na tela. Filtrar por motorista e continuar vendo o total de todo mundo

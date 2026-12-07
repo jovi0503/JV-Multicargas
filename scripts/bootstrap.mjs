@@ -1,5 +1,5 @@
 /**
- * Cria a conta unica de acesso e o workspace inicial (§40, §75).
+ * Cria a conta unica de acesso e o workspace inicial.
  *
  *   node --env-file=.env scripts/bootstrap.mjs
  *
@@ -126,7 +126,7 @@ async function bootstrap() {
     updatedAt: now,
   })
 
-  // O documento de membro e o que as rules consultam a cada leitura (§50).
+  // O documento de membro e o que as rules consultam a cada leitura.
   batch.set(doc(workspaceRef, 'members', uid), {
     userId: uid,
     role: 'owner',

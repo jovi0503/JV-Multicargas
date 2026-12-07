@@ -1,11 +1,11 @@
 /**
- * Camada de calculo financeiro — §26 a §29.
+ * Camada de calculo financeiro.
  *
  * Funcoes puras. Nenhum import de React, Firebase ou UI. Toda formula da
- * planilha vive aqui e em lugar nenhum mais (§87): se um componente precisar
+ * planilha vive aqui e em lugar nenhum mais: se um componente precisar
  * de "lucro por km", ele chama isto — nao divide na mao.
  *
- * Unidade monetaria: centavos inteiros, ponta a ponta (§46).
+ * Unidade monetaria: centavos inteiros, ponta a ponta.
  */
 import type {
   Expense,
@@ -17,7 +17,7 @@ import type {
 } from '@/types'
 import { countDaysInclusive, isWithinPeriod, toDateKey, fromDateKey } from '@/lib/date'
 
-/** §27 — divisor invalido devolve null, e a UI mostra "—". */
+/** divisor invalido devolve null, e a UI mostra "—". */
 export function safeDivide(value: number, divisor: number): number | null {
   if (!divisor || divisor <= 0) return null
   return value / divisor
@@ -30,7 +30,7 @@ export type FinancialSummary = {
   extraExpensesCents: number
   totalExpensesCents: number
   profitCents: number
-  /** null quando receita == 0 (§26) */
+  /** null quando receita == 0 */
   profitMarginPct: number | null
 
   totalKm: number
@@ -47,12 +47,12 @@ export type FinancialSummary = {
   expensePerHourCents: number | null
   profitPerHourCents: number | null
 
-  /** Metrica principal por dia (§29) */
+  /** Metrica principal por dia */
   revenuePerWorkedDayCents: number | null
   expensePerWorkedDayCents: number | null
   profitPerWorkedDayCents: number | null
 
-  /** Secundaria: mantida so para comparar com a planilha antiga (§29) */
+  /** Secundaria: mantida so para comparar com a planilha antiga */
   revenuePerCalendarDayCents: number | null
   expensePerCalendarDayCents: number | null
   profitPerCalendarDayCents: number | null
@@ -83,7 +83,7 @@ function kindOf(
  * A viagem conta como viagem de verdade?
  *
  * Cancelada nao aconteceu. Folga aconteceu, mas nao e trabalho: se entrasse,
- * inflaria a contagem de viagens e de dias trabalhados (§29) e viraria uma
+ * inflaria a contagem de viagens e de dias trabalhados e viraria uma
  * "viagem" de prejuizo derrubando a media e os rankings. O gasto da folga nao
  * some — despesa nao depende do status da viagem e segue no periodo.
  */
@@ -126,7 +126,7 @@ function selectData({ period, revenues, expenses, trips }: FinancialInput) {
 }
 
 /**
- * §29 — dias efetivamente trabalhados, nao dias corridos do mes.
+ * dias efetivamente trabalhados, nao dias corridos do mes.
  * Conta como trabalhado o dia que tem viagem (todo o intervalo dela) ou
  * receita. Km e horas entram junto porque moram na viagem.
  */
@@ -224,7 +224,7 @@ export function calculateFinancialSummary(input: FinancialInput): FinancialSumma
   }
 }
 
-// —— Distribuicao de custos (§9) ————————————————————————————
+// —— Distribuicao de custos ————————————————————————————
 
 export type CostSlice = {
   categoryId: string

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 
 /**
  * Abre o formulário de criação quando a URL traz `?novo=1` — é o que faz o
- * botão "Novo Lançamento" da sidebar virar um clique só (§24).
+ * botão "Novo Lançamento" da sidebar virar um clique só.
  *
  * Limpa o parâmetro logo depois, com replace: senão o modal reabre a cada
  * volta do histórico e o F5 recria a mesma tela de criação.

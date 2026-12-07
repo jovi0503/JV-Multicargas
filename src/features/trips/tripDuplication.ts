@@ -21,7 +21,7 @@ import type { TripInput } from './tripService'
  * Ela representa um evento real daquele dia — o caminhão encostou no posto.
  * Copiá-la fabricaria um diesel que ninguém abasteceu, e o `sourceId` copiado
  * faria dois lançamentos apontarem para o mesmo abastecimento, quebrando o
- * vínculo que a tela de abastecimentos usa para editar e excluir (§18).
+ * vínculo que a tela de abastecimentos usa para editar e excluir.
  */
 export function isCopyableExpense(expense: Expense): boolean {
   return !expense.sourceCollection

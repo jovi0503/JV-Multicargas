@@ -9,16 +9,16 @@ const repo = createRepository<FuelLog>('fuelLogs')
 export type FuelLogInput = Omit<FuelLog, 'id' | 'createdAt' | 'updatedAt' | 'expenseId'>
 
 /**
- * Preco por litro e derivado, nunca guardado (§88).
+ * Preco por litro e derivado, nunca guardado.
  * Devolve CENTAVOS por litro, fracionarios — R$ 6,199/L vira 619,9.
- * `null` quando nao da para dividir, e a UI mostra "—" (§27).
+ * `null` quando nao da para dividir, e a UI mostra "—".
  */
 export function pricePerLiterCents(log: Pick<FuelLog, 'liters' | 'totalAmountCents'>) {
   return safeDivide(log.totalAmountCents, log.liters)
 }
 
 /**
- * A despesa que o abastecimento gera (§18).
+ * A despesa que o abastecimento gera.
  *
  * O valor e exatamente `totalAmountCents` — nao ha recalculo a partir de
  * litros x preco, que introduziria centavos de diferenca entre o que o posto

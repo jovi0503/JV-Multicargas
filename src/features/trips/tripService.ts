@@ -7,7 +7,7 @@ const repo = createRepository<Trip>('trips')
 export type TripInput = Omit<Trip, 'id' | 'createdAt' | 'updatedAt'>
 
 export const tripService = {
-  /** Viagem pertence ao periodo pela data de INICIO — mesma regra do resumo (§30). */
+  /** Viagem pertence ao periodo pela data de INICIO — mesma regra do resumo. */
   list: (workspaceId: string, period: { startDateKey: string; endDateKey: string }) =>
     repo.list(
       workspaceId,

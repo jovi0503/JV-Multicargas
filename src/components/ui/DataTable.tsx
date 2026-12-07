@@ -12,7 +12,7 @@ export type Column<T> = {
   sortValue?: (row: T) => string | number | null | undefined
   align?: 'left' | 'right'
   /**
-   * Some quando a TABELA fica mais estreita que este numero de pixels (§57).
+   * Some quando a TABELA fica mais estreita que este numero de pixels.
    *
    * E largura de container, nao de janela: a sidebar come 260px, entao uma
    * janela de 1600px deixa so ~1280px para a tabela. Usar breakpoint de tela
@@ -24,10 +24,10 @@ export type Column<T> = {
 type SortState = { key: string; direction: 'asc' | 'desc' } | null
 
 /**
- * Tabela do §57: busca, filtros, ordenacao, paginacao, acoes, vazio e loading.
+ * Tabela com busca, filtros, ordenacao, paginacao, acoes, vazio e loading.
  *
  * Tudo client-side de proposito. As consultas ja chegam limitadas pelo periodo
- * (§47), entao o volume e pequeno; fazer no servidor exigiria um indice
+ * selecionado, entao o volume e pequeno; fazer no servidor exigiria um indice
  * composto do Firestore para cada combinacao de filtro + ordem.
  */
 export function DataTable<T>({

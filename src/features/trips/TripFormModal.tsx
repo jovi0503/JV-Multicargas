@@ -178,7 +178,7 @@ export function TripFormModal({
         </FormGrid>
 
         {/*
-          §7 do doc original: o "DESTINO" da planilha nem sempre era cidade —
+          O "DESTINO" da planilha nem sempre era cidade —
           aparecia "RETORNO", "Baixo Volume". Por isso existe um campo de texto
           livre em vez de forçar tudo a virar lugar.
         */}

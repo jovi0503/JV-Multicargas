@@ -42,7 +42,7 @@ const asExpense = (built: ReturnType<typeof buildFuelExpense>, id: string): Expe
   ...audit,
 })
 
-describe('abastecimento vira despesa de Diesel (§18)', () => {
+describe('abastecimento vira despesa de Diesel', () => {
   const fuelLog = {
     dateKey: '2026-07-10',
     vehicleId: 'v1',
@@ -96,7 +96,7 @@ describe('abastecimento vira despesa de Diesel (§18)', () => {
   })
 })
 
-describe('manutencao vira despesa quando tem valor (§19)', () => {
+describe('manutencao vira despesa quando tem valor', () => {
   const base = {
     dateKey: '2026-07-12',
     vehicleId: 'v1',
@@ -132,7 +132,7 @@ describe('manutencao vira despesa quando tem valor (§19)', () => {
   })
 })
 
-describe('alerta de proxima revisao (§19)', () => {
+describe('alerta de proxima revisao', () => {
   it('vence pela data', () => {
     expect(isMaintenanceDue({ nextDueDateKey: '2026-08-01' }, '2026-08-07')).toBe(true)
     expect(isMaintenanceDue({ nextDueDateKey: '2026-09-01' }, '2026-08-07')).toBe(false)

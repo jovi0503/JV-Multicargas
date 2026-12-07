@@ -26,7 +26,7 @@ const iconButton =
  * Uma linha do extrato. Receita e despesa viram a mesma forma para poderem
  * ser ordenadas juntas.
  *
- * §23 manda incluir abastecimentos e manutenções "que geraram despesa", sem
+ * O extrato inclui abastecimentos e manutenções "que geraram despesa", sem
  * duplicar. Eles não aparecem aqui como itens próprios de propósito: o dinheiro
  * deles mora na despesa vinculada por `expenseId`. Listar os dois contaria o
  * mesmo gasto duas vezes.
@@ -129,7 +129,7 @@ export function StatementPage() {
         ) : (
           <span
             className={
-              // §25 — extra em laranja, operacional e fixo em vermelho
+              // extra em laranja, operacional e fixo em vermelho
               e.category?.kind === 'extra'
                 ? 'inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700'
                 : 'inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600'

@@ -1,8 +1,8 @@
 /**
- * Inicializacao unica do Firebase — §74.
+ * Inicializacao unica do Firebase.
  *
  * Sem .env preenchido a app nao quebra: `isFirebaseConfigured` fica false e
- * o resto do sistema roda com os dados de demonstracao (§97). E o que permite
+ * o resto do sistema roda com os dados de demonstracao. E o que permite
  * ver o Painel antes de existir projeto Firebase.
  */
 import { initializeApp, type FirebaseApp } from 'firebase/app'

@@ -55,7 +55,7 @@ export function useDeleteRecurring() {
  *
  * Nao existe campo "pago" em lugar nenhum: quem responde se o mes foi quitado
  * e a existencia desta despesa. Uma flag separada seria a segunda fonte de
- * verdade que diverge no primeiro estorno (§88).
+ * verdade que diverge no primeiro estorno.
  */
 export function usePayRecurring() {
   const { workspaceId } = useWorkspace()

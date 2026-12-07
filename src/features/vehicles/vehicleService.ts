@@ -1,5 +1,5 @@
 /**
- * Acesso a dados de veiculos — §85.
+ * Acesso a dados de veiculos.
  * A UI nao conhece Firestore; ela para nos hooks, que param aqui.
  */
 import { orderBy } from 'firebase/firestore'
@@ -14,7 +14,7 @@ export type VehicleInput = Omit<Vehicle, 'id' | 'createdAt' | 'updatedAt'>
 export const vehicleService = {
   /**
    * O km atual vem dos abastecimentos, nao so do cadastro: assim ele se mantem
-   * em dia sozinho, e o alerta de revisao por km (§19) usa o mesmo numero.
+   * em dia sozinho, e o alerta de revisao por km usa o mesmo numero.
    */
   list: async (workspaceId: string) => {
     const vehicles = await repo.list(workspaceId, orderBy('name'))

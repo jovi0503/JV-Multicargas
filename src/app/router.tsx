@@ -19,7 +19,7 @@ import { TripDetailPage } from '@/features/trips/TripDetailPage'
 import { TripsPage } from '@/features/trips/TripsPage'
 import { VehiclesPage } from '@/features/vehicles/VehiclesPage'
 
-/** Rotas do §56. As telas ainda nao construidas usam PlaceholderPage. */
+/** Rotas da aplicacao. As telas ainda nao construidas usam PlaceholderPage. */
 export function AppRouter() {
   return (
     <BrowserRouter>
@@ -35,7 +35,7 @@ export function AppRouter() {
             <Route path="/painel" element={<DashboardPage />} />
 
             <Route path="/viagens" element={<TripsPage />} />
-            {/* /viagens/nova e /editar sao rotas do §56, mas o formulario e
+            {/* /viagens/nova e /editar existem como rota, mas o formulario e
                 modal como o dos outros cadastros — a rota abre a lista com o
                 modal ja aberto em vez de existir uma pagina so para ele. */}
             <Route path="/viagens/nova" element={<Navigate to="/viagens?novo=1" replace />} />

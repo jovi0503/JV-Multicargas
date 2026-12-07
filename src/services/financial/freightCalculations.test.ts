@@ -17,7 +17,7 @@ const base: FreightInput = {
   otherCents: 0,
 }
 
-describe('§25 — calculadora de frete', () => {
+describe('calculadora de frete', () => {
   // 800 km, 2,5 km/L => 320 L. A R$ 6,20/L => R$ 1.984,00 de diesel.
   const viagem = calculateFreight({
     ...base,
@@ -117,7 +117,7 @@ describe('bordas que nao podem virar lucro falso', () => {
   })
 })
 
-describe('quanto preciso cobrar (§2, pergunta 10)', () => {
+describe('quanto preciso cobrar', () => {
   it('margem sobre a receita, nao sobre o custo', () => {
     // Custo R$ 1.000 com margem alvo de 20%:
     // certo   -> 1000 / 0,8 = R$ 1.250 (lucro 250, margem 20%)

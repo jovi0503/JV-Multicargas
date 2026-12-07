@@ -9,7 +9,7 @@ import { cpfField, optionalText, requiredText } from '@/lib/validation'
 import { useSaveDriver } from './useDrivers'
 import type { Driver } from '@/types'
 
-/** §21 — categorias da CNH; caminhão exige C, D ou E. */
+/** categorias da CNH; caminhão exige C, D ou E. */
 const CNH_CATEGORIES = ['C', 'D', 'E', 'AC', 'AD', 'AE', 'B', 'AB'] as const
 
 const schema = z.object({

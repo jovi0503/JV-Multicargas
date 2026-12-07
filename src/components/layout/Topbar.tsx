@@ -4,10 +4,10 @@ import { initialsOf } from '@/constants/brand'
 import { useWorkspace } from '@/features/workspace/useWorkspace'
 import { ROUTE_TITLES } from './navigation'
 
-/** §6 — breadcrumb + busca + notificacoes + perfil. */
+/** breadcrumb + busca + notificacoes + perfil. */
 export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { pathname } = useLocation()
-  // Nome da empresa da sessao, nao um nome fixo: cada socio tem a sua (§104).
+  // Nome da empresa da sessao, nao um nome fixo: cada socio tem a sua.
   const { name: company } = useWorkspace()
 
   // Casa a rota mais especifica: /viagens/nova cai em "Viagens".
@@ -35,7 +35,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
       </nav>
 
       <div className="ml-auto flex items-center gap-2">
-        {/* §58 — busca global fica para depois; o campo ja reserva o lugar. */}
+        {/* busca global fica para depois; o campo ja reserva o lugar. */}
         <label className="relative hidden md:block">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
           <input

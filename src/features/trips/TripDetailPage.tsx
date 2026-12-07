@@ -230,7 +230,7 @@ export function TripDetailPage() {
         </button>
       </div>
 
-      {/* §14 — os seis números que dizem se a viagem valeu a pena */}
+      {/* os seis números que dizem se a viagem valeu a pena */}
       <section className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-6">
         <Metric label="Receita" value={formatCurrency(result.revenueCents)} tone="revenue" />
         <Metric label="Gastos" value={formatCurrency(result.expensesCents)} tone="expense" />
@@ -621,7 +621,7 @@ function EntryList({
     <Card>
       <div className="flex items-center justify-between gap-3 px-5 py-4">
         <h3 className="text-lg font-bold text-ink">{title}</h3>
-        {/* §14 — ação rápida: lançar sem sair da viagem */}
+        {/* ação rápida: lançar sem sair da viagem */}
         <button
           type="button"
           onClick={onAdd}

@@ -21,7 +21,7 @@ export const recurringService = {
    * Consulta por `sourceMonthKey`, nao por periodo de data: a competencia e o
    * que diz qual mes foi pago, e a data do dinheiro pode cair em outro mes
    * (pagamento em atraso). Igualdade em campo unico usa o indice que o
-   * Firestore cria sozinho — nao precisa de composto (§51).
+   * Firestore cria sozinho — nao precisa de composto.
    */
   listPaidForMonth: (workspaceId: string, monthKey: string) =>
     expenseService.listBySourceMonth(workspaceId, monthKey),

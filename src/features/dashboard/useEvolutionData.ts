@@ -62,7 +62,7 @@ export type EvolutionPoint = {
  * o maior deles encareceria a tela toda para quem so olha o mensal, entao a
  * consulta acompanha o modo selecionado e o TanStack Query cacheia cada um.
  *
- * Quando o volume crescer, e aqui que entra `monthlySummaries` (§48): a serie
+ * Quando o volume crescer, e aqui que entra `monthlySummaries`: a serie
  * vira uma leitura por balde em vez de varrer os lancamentos.
  */
 export function useEvolutionData(mode: EvolutionMode, vehicleId?: string) {

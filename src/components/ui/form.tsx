@@ -71,14 +71,14 @@ export function FormActions({
         disabled={submitting}
         className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
       >
-        {/* §44 — desabilitado durante o envio previne duplo submit */}
+        {/* desabilitado durante o envio previne duplo submit */}
         {submitting ? 'Salvando...' : submitLabel}
       </button>
     </>
   )
 }
 
-/** §71 — erro de escrita aparece no formulario, em portugues. */
+/** erro de escrita aparece no formulario, em portugues. */
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null
   return (

@@ -66,7 +66,7 @@ const iconButton =
  * Uma viagem que começa dia 30 costuma ter pedágio e diesel lançados no mês
  * seguinte. Buscar só o período exato deixaria esses custos de fora e a viagem
  * apareceria mais lucrativa do que é. Buscar viagem por viagem resolveria com
- * exatidão, mas viraria uma consulta por linha (§45). A tela de detalhe busca
+ * exatidão, mas viraria uma consulta por linha. A tela de detalhe busca
  * por tripId e é sempre exata — esta lista é a visão rápida.
  */
 const LINKED_ENTRY_MARGIN_DAYS = 20
@@ -185,7 +185,7 @@ export function TripsPage() {
   )
 
   /*
-   * Diesel estimado (§ pedido do cliente).
+   * Diesel estimado (pedido do cliente).
    *
    * Combustivel e comprado em tanque cheio e gasto ao longo de varias viagens,
    * entao o tanque inteiro cai na unica viagem vinculada ao abastecimento: ela

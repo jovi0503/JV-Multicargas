@@ -1,5 +1,5 @@
 /**
- * Hooks de veiculos — §86.
+ * Hooks de veiculos.
  * Este arquivo é o molde: motoristas, clientes e categorias repetem a forma.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'

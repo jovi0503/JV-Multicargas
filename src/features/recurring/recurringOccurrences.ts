@@ -3,7 +3,7 @@
  *
  * Nada aqui e gravado: dado um molde e as despesas ja lancadas, a ocorrencia
  * do mes e calculada. Gravar doze ocorrencias por ano por molde criaria a
- * segunda fonte de verdade que o §88 proibe — e exigiria um job para gerar as
+ * segunda fonte de verdade que o sistema evita — e exigiria um job para gerar as
  * do ano que vem.
  */
 import type { Expense, RecurringExpense } from '@/types'

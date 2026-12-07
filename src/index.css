@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Design tokens — §62/§63/§64 */
+/* Design tokens */
 @theme {
   --color-background: #f5f6f8;
   --color-surface: #ffffff;

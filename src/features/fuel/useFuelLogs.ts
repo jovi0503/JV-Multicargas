@@ -17,7 +17,7 @@ export function useFuelLogs(period: Period) {
 }
 
 /**
- * A categoria Diesel e quem recebe o gasto (§18). E buscada pelo slug porque
+ * A categoria Diesel e quem recebe o gasto. E buscada pelo slug porque
  * o usuario pode renomear "Diesel" para "Combustivel" — o nome muda, o slug
  * nao. Se alguem apagar a categoria, o formulario avisa em vez de gravar o
  * abastecimento sem despesa.

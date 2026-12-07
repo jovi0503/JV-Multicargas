@@ -44,7 +44,7 @@ function comparisonRange(period: PeriodRange) {
 }
 
 /**
- * Fonte de dados do painel — agora lendo do Firestore (§47).
+ * Fonte de dados do painel — agora lendo do Firestore.
  *
  * Uma unica janela de consulta cobre o periodo atual E o anterior: buscar duas
  * vezes dobraria as leituras para depois somar em memoria do mesmo jeito. O
@@ -74,7 +74,7 @@ export function useDashboardData(period: PeriodRange, vehicleId?: string) {
   const isLoading =
     revenues.isLoading || expenses.isLoading || trips.isLoading || categories.isLoading
 
-  // §71 — se qualquer consulta de dinheiro falhar, a tela nao mostra numero.
+  // se qualquer consulta de dinheiro falhar, a tela nao mostra numero.
   // Zero plausivel e pior que erro: o usuario acredita nele.
   const isError = revenues.isError || expenses.isError || trips.isError || categories.isError
 
@@ -152,7 +152,7 @@ export function useDashboardData(period: PeriodRange, vehicleId?: string) {
     }))
 
     /*
-     * §19 — a revisao vence pelo que chegar primeiro: data ou odometro. Sao
+     * a revisao vence pelo que chegar primeiro: data ou odometro. Sao
      * dois criterios independentes e ignorar um deles deixa passar a revisao
      * de quem roda muito em pouco tempo.
      */

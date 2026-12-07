@@ -1,7 +1,7 @@
 import { FirestoreUnavailableError } from './repository'
 
 /**
- * §71 — mensagem em portugues, nunca o codigo cru do Firebase.
+ * mensagem em portugues, nunca o codigo cru do Firebase.
  * Cada caso aponta o que fazer; "erro inesperado" nao ajuda ninguem.
  */
 export function firestoreErrorMessage(error: unknown): string {

@@ -29,7 +29,7 @@ export function StatusBadge({
   )
 }
 
-/** Variacao vs periodo anterior. null vira "—", nunca NaN (§27). */
+/** Variacao vs periodo anterior. null vira "—", nunca NaN. */
 export function DeltaBadge({
   pct,
   onDark = false,
@@ -63,7 +63,7 @@ export function DeltaBadge({
   )
 }
 
-/** Verde para lucro, vermelho para prejuizo (§4). */
+/** Verde para lucro, vermelho para prejuizo. */
 export function ProfitText({
   cents,
   children,

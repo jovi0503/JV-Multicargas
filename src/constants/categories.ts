@@ -1,4 +1,4 @@
-/** Categorias padrao criadas em todo workspace novo — §17. */
+/** Categorias padrao criadas em todo workspace novo. */
 import type { ExpenseCategoryKind } from '@/types'
 
 export type CategorySeed = {

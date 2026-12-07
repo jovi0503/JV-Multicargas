@@ -208,7 +208,7 @@ export function RevenueFormModal({
 
         {status === 'canceled' && (
           <p className="rounded-lg bg-background px-3 py-2 text-xs text-muted">
-            Receita cancelada não entra no faturamento nem no lucro do período (§26).
+            Receita cancelada não entra no faturamento nem no lucro do período.
           </p>
         )}
 

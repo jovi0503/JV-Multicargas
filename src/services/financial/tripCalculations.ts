@@ -1,7 +1,7 @@
 /**
- * Rentabilidade por viagem — §30.
+ * Rentabilidade por viagem.
  *
- * §88: nada disto e gravado no documento da viagem. E sempre derivado dos
+ * nada disto e gravado no documento da viagem. E sempre derivado dos
  * lancamentos, que sao a fonte de verdade.
  */
 import type { Expense, Revenue, Trip } from '@/types'
@@ -87,7 +87,7 @@ export function calculateTripProfitability(
 }
 
 /**
- * Versao em lote para as tabelas (§11, §12).
+ * Versao em lote para as tabelas.
  * Agrupa por tripId em uma passada — a versao ingenua faria um filter por
  * linha e viraria O(viagens x lancamentos) na tela de listagem.
  */

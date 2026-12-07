@@ -5,7 +5,7 @@ import { Topbar } from './Topbar'
 import { useAuth } from '@/features/auth/useAuth'
 
 /**
- * Casca da aplicacao — §5/§68.
+ * Casca da aplicacao.
  * >= 1024px: sidebar fixa. Abaixo: drawer.
  */
 export function AppShell() {

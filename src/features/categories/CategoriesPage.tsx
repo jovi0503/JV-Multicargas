@@ -148,7 +148,7 @@ export function CategoriesPage() {
             >
               <Pencil className="size-4" />
             </button>
-            {/* §17 — categoria de sistema não se exclui, só se desativa */}
+            {/* categoria de sistema não se exclui, só se desativa */}
             {!category.isSystem && (
               <button
                 type="button"
